@@ -37,7 +37,7 @@ export class UpdateMyProfileService {
     );
 
     if (!existing) {
-      throw new NotFoundException('Profile not found');
+      throw new NotFoundException('Perfil no encontrado');
     }
 
     const patch: OwnProfilePatch = {};
@@ -83,7 +83,9 @@ export class UpdateMyProfileService {
           );
 
         if (emailTaken) {
-          throw new ConflictException('Email is already registered');
+          throw new ConflictException(
+            'El correo electrónico ya está registrado',
+          );
         }
 
         patch.email = normalizedEmail;
@@ -94,7 +96,7 @@ export class UpdateMyProfileService {
     if (dto.password !== undefined && dto.password.trim().length > 0) {
       if (dto.password.length < 8) {
         throw new BadRequestException(
-          'Password must be at least 8 characters long',
+          'La contraseña debe tener al menos 8 caracteres',
         );
       }
       patch.passwordHash = await bcrypt.hash(dto.password, BCRYPT_SALT_ROUNDS);

@@ -109,7 +109,7 @@ export class CreateClientHistoryDto {
   @IsOptional()
   @IsString()
   @Matches(YYYY_MM_DD_REGEX, {
-    message: 'nextVisitRecommendation must be in YYYY-MM-DD format',
+    message: 'nextVisitRecommendation debe tener el formato YYYY-MM-DD',
   })
   nextVisitRecommendation?: string | null;
 

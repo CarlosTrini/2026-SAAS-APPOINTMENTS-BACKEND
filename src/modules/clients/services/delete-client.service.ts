@@ -16,7 +16,7 @@ export class DeleteClientService {
     );
 
     if (!existing) {
-      throw new NotFoundException('Client not found');
+      throw new NotFoundException('Cliente no encontrado');
     }
 
     await this.clientRepository.softDeleteByIdAndOrganization(

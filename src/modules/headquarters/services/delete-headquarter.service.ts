@@ -22,7 +22,7 @@ export class DeleteHeadquarterService {
       );
 
     if (!headquarter) {
-      throw new NotFoundException('Headquarter not found');
+      throw new NotFoundException('Sede no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -37,7 +37,7 @@ export class DeleteHeadquarterService {
         );
 
       if (!isAssigned) {
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
     }
 
@@ -49,7 +49,7 @@ export class DeleteHeadquarterService {
 
       if (activeCount <= 1) {
         throw new BadRequestException(
-          'Cannot delete the only active headquarter of the organization',
+          'No puedes eliminar la única sede activa de la organización',
         );
       }
     }

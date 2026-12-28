@@ -45,7 +45,7 @@ export class UpdateHeadquarterService {
         );
 
       if (!isAssigned) {
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
     }
 
@@ -59,7 +59,7 @@ export class UpdateHeadquarterService {
           );
 
         if (!existing) {
-          throw new NotFoundException('Headquarter not found');
+          throw new NotFoundException('Sede no encontrada');
         }
 
         let nextSlug = existing.slug;

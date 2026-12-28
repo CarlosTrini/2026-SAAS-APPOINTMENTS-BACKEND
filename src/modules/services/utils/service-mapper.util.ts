@@ -28,7 +28,9 @@ export function validateServiceBusinessRules(params: {
   } = params;
 
   if (price !== undefined && (!Number.isFinite(price) || price < 0)) {
-    throw new BadRequestException('price must be a number greater than or equal to 0');
+    throw new BadRequestException(
+      'El precio debe ser un número mayor o igual a 0',
+    );
   }
 
   if (
@@ -38,7 +40,7 @@ export function validateServiceBusinessRules(params: {
       discountPercent > 100)
   ) {
     throw new BadRequestException(
-      'discountPercent must be a number between 0 and 100',
+      'El porcentaje de descuento debe estar entre 0 y 100',
     );
   }
 
@@ -49,7 +51,7 @@ export function validateServiceBusinessRules(params: {
       durationMinutes > 1440)
   ) {
     throw new BadRequestException(
-      'durationMinutes must be an integer between 5 and 1440',
+      'La duración en minutos debe ser un número entero entre 5 y 1440',
     );
   }
 
@@ -65,13 +67,13 @@ export function validateServiceBusinessRules(params: {
         overridePrice < 0
       ) {
         throw new BadRequestException(
-          `Invalid price override for headquarter ${hqId}: must be a number >= 0`,
+          `Precio personalizado inválido para la sede ${hqId}: debe ser un número mayor o igual a 0`,
         );
       }
 
       if (allowedSet && !allowedSet.has(hqId)) {
         throw new BadRequestException(
-          `Price override headquarter ${hqId} is not assigned to this service`,
+          `La sede ${hqId} con precio personalizado no está asignada a este servicio`,
         );
       }
     }

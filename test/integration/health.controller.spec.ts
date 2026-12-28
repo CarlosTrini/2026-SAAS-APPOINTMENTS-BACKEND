@@ -66,7 +66,7 @@ describe('HealthController (integration)', () => {
     expect(response.body).toEqual({
       statusCode: 503,
       error: 'Service Unavailable',
-      message: 'Database connection failed',
+      message: 'Error de conexión con la base de datos',
       timestamp: expect.any(String),
       path: '/api/v1/health',
     });

@@ -16,7 +16,7 @@ export class DeleteServiceService {
     );
 
     if (!existing) {
-      throw new NotFoundException('Service not found');
+      throw new NotFoundException('Servicio no encontrado');
     }
 
     await this.serviceRepository.softDeleteByIdAndOrganization(

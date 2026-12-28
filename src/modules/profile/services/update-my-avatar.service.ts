@@ -51,7 +51,7 @@ export class UpdateMyAvatarService {
     );
 
     if (!existing) {
-      throw new NotFoundException('Profile not found');
+      throw new NotFoundException('Perfil no encontrado');
     }
 
     let nextImageUrl: string;
@@ -60,13 +60,13 @@ export class UpdateMyAvatarService {
       const ext = ALLOWED_AVATAR_MIME_TO_EXT[file.mimetype];
       if (!ext) {
         throw new BadRequestException(
-          'Unsupported avatar MIME type. Allowed: image/jpeg, image/png, image/webp',
+          'Tipo de archivo no permitido. Formatos aceptados: JPEG, PNG o WebP',
         );
       }
 
       if (file.size > MAX_AVATAR_FILE_SIZE_BYTES) {
         throw new BadRequestException(
-          'Avatar file exceeds maximum allowed size of 2 MB',
+          'La imagen de avatar supera el tamaño máximo permitido de 2 MB',
         );
       }
 
@@ -88,13 +88,13 @@ export class UpdateMyAvatarService {
       const trimmedUrl = dto.imageUrl.trim();
       if (trimmedUrl.length > 500) {
         throw new BadRequestException(
-          'Avatar URL must not exceed 500 characters',
+          'La URL del avatar no puede superar los 500 caracteres',
         );
       }
       nextImageUrl = trimmedUrl;
     } else {
       throw new BadRequestException(
-        'Either an avatar file or an imageUrl must be provided',
+        'Debes proporcionar un archivo de imagen o una URL de avatar',
       );
     }
 

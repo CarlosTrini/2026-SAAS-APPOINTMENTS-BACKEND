@@ -24,7 +24,7 @@ export class DeleteStaffTimeOffService {
     );
 
     if (!staff) {
-      throw new NotFoundException('Staff member not found');
+      throw new NotFoundException('Colaborador no encontrado');
     }
 
     const deleted = await this.timeOffRepository.deleteByIdAndStaff(
@@ -34,7 +34,7 @@ export class DeleteStaffTimeOffService {
     );
 
     if (!deleted) {
-      throw new NotFoundException('Staff time-off record not found');
+      throw new NotFoundException('Registro de ausencia no encontrado');
     }
 
     this.logger.log(`Deleted time-off ${timeOffId} for staff ${staff.id}`);

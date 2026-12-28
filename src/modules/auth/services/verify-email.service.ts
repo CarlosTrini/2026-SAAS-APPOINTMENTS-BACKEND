@@ -33,20 +33,26 @@ export class VerifyEmailService {
       );
     } catch {
       this.logger.warn('Failed email verification: invalid or expired token');
-      throw new BadRequestException('Invalid or expired verification token');
+      throw new BadRequestException(
+        'El token de verificación es inválido o ha expirado',
+      );
     }
 
     if (
       verified.purpose !== 'verify_email' ||
       typeof verified.sub !== 'string'
     ) {
-      throw new BadRequestException('Invalid or expired verification token');
+      throw new BadRequestException(
+        'El token de verificación es inválido o ha expirado',
+      );
     }
 
     const staff = await this.authStaffRepository.findActiveById(verified.sub);
 
     if (!staff) {
-      throw new BadRequestException('Invalid or expired verification token');
+      throw new BadRequestException(
+        'El token de verificación es inválido o ha expirado',
+      );
     }
 
     await this.authStaffRepository.markEmailVerified(
@@ -57,6 +63,6 @@ export class VerifyEmailService {
 
     this.logger.log(`Email verified for staffId: ${staff.id}`);
 
-    return { message: 'Email verified successfully' };
+    return { message: 'Correo electrónico verificado correctamente' };
   }
 }

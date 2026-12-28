@@ -74,7 +74,7 @@ export class UpdateClientDto {
   @IsOptional()
   @IsString()
   @Matches(YYYY_MM_DD_REGEX, {
-    message: 'birthDate must be in YYYY-MM-DD format',
+    message: 'birthDate debe tener el formato YYYY-MM-DD',
   })
   birthDate?: string | null;
 

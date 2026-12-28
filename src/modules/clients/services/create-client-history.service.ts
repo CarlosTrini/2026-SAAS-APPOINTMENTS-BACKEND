@@ -36,7 +36,7 @@ export class CreateClientHistoryService {
       : new Date();
 
     if (Number.isNaN(performedAt.getTime())) {
-      throw new BadRequestException('Invalid performedAt timestamp');
+      throw new BadRequestException('Fecha performedAt inválida');
     }
 
     const result = await this.dataSource.transaction(async (manager) => {
@@ -47,7 +47,7 @@ export class CreateClientHistoryService {
       );
 
       if (!client) {
-        throw new NotFoundException('Client not found');
+        throw new NotFoundException('Cliente no encontrado');
       }
 
       const [hqValid, staffValid] = await Promise.all([
@@ -64,14 +64,12 @@ export class CreateClientHistoryService {
       ]);
 
       if (!hqValid) {
-        throw new BadRequestException(
-          'Headquarter does not belong to your organization',
-        );
+        throw new BadRequestException('La sede no pertenece a tu organización');
       }
 
       if (!staffValid) {
         throw new BadRequestException(
-          'Staff member does not belong to your organization',
+          'El colaborador no pertenece a tu organización',
         );
       }
 
@@ -84,7 +82,7 @@ export class CreateClientHistoryService {
           );
         if (!serviceValid) {
           throw new BadRequestException(
-            'Service does not belong to your organization',
+            'El servicio no pertenece a tu organización',
           );
         }
       }
@@ -99,7 +97,7 @@ export class CreateClientHistoryService {
           );
         if (!appointmentValid) {
           throw new BadRequestException(
-            'Appointment does not belong to this client in your organization',
+            'La cita no pertenece a este cliente dentro de tu organización',
           );
         }
       }

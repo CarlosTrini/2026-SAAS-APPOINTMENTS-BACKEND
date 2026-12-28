@@ -22,7 +22,9 @@ export function validateBirthDate(birthDate: string | null | undefined): void {
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
-    throw new BadRequestException('birthDate must be in YYYY-MM-DD format');
+    throw new BadRequestException(
+      'La fecha de nacimiento debe tener el formato YYYY-MM-DD',
+    );
   }
 
   const [yearStr, monthStr, dayStr] = birthDate.split('-');
@@ -37,12 +39,14 @@ export function validateBirthDate(birthDate: string | null | undefined): void {
     parsed.getUTCDate() === day;
 
   if (!isRealDate) {
-    throw new BadRequestException('birthDate is not a valid calendar date');
+    throw new BadRequestException(
+      'La fecha de nacimiento no es una fecha válida de calendario',
+    );
   }
 
   if (birthDate <= MIN_BIRTH_DATE) {
     throw new BadRequestException(
-      `birthDate must be greater than ${MIN_BIRTH_DATE}`,
+      `La fecha de nacimiento debe ser posterior a ${MIN_BIRTH_DATE}`,
     );
   }
 }

@@ -25,7 +25,7 @@ export class CreateServiceCategoryService {
 
     if (exists) {
       throw new ConflictException(
-        'A service category with this name already exists',
+        'Ya existe una categoría de servicio con este nombre',
       );
     }
 

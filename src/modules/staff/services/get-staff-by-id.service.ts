@@ -19,7 +19,7 @@ export class GetStaffByIdService {
     );
 
     if (!staff) {
-      throw new NotFoundException('Staff member not found');
+      throw new NotFoundException('Colaborador no encontrado');
     }
 
     const [hqLinks, workingHours, effectivePerms, currentStatuses] =

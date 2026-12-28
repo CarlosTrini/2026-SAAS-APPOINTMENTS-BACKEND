@@ -49,9 +49,7 @@ export class CreateAppointmentService {
           user.organizationId,
         );
       if (!assignedHqIds.includes(dto.idHeadquarter)) {
-        throw new BadRequestException(
-          'You do not have access to this headquarter',
-        );
+        throw new BadRequestException('No tienes acceso a esta sede');
       }
     }
 
@@ -75,18 +73,16 @@ export class CreateAppointmentService {
       ]);
 
       if (!hqValid) {
-        throw new BadRequestException(
-          'Headquarter does not belong to your organization',
-        );
+        throw new BadRequestException('La sede no pertenece a tu organización');
       }
       if (!clientValid) {
         throw new BadRequestException(
-          'Client does not belong to your organization',
+          'El cliente no pertenece a tu organización',
         );
       }
       if (!staffValid) {
         throw new BadRequestException(
-          'Staff member does not belong to your organization',
+          'El colaborador no pertenece a tu organización',
         );
       }
 
@@ -99,7 +95,7 @@ export class CreateAppointmentService {
           );
         if (!originalAppointment) {
           throw new BadRequestException(
-            'Referenced rescheduled appointment does not exist in your organization',
+            'La cita original a reprogramar no existe en tu organización',
           );
         }
       }
@@ -123,12 +119,12 @@ export class CreateAppointmentService {
 
       if (hasClosure) {
         throw new ConflictException(
-          'Headquarter is closed during the selected time slot',
+          'La sede se encuentra cerrada en el horario seleccionado',
         );
       }
       if (hasTimeOff) {
         throw new ConflictException(
-          'Staff member has scheduled time off during the selected time slot',
+          'El colaborador tiene una ausencia programada en el horario seleccionado',
         );
       }
 
@@ -144,7 +140,7 @@ export class CreateAppointmentService {
           );
         if (hasOverlap) {
           throw new ConflictException(
-            'Staff member already has an overlapping appointment in this time slot',
+            'El colaborador ya tiene otra cita empalmada en el horario seleccionado',
           );
         }
       }

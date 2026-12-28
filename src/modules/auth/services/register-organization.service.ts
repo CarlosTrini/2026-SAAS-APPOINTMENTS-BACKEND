@@ -56,7 +56,9 @@ export class RegisterOrganizationService {
         );
 
         if (emailExists) {
-          throw new ConflictException('Email is already registered');
+          throw new ConflictException(
+            'El correo electrónico ya está registrado',
+          );
         }
 
         const ownerRole = await this.authStaffRepository.findSystemRoleByCode(
@@ -67,7 +69,7 @@ export class RegisterOrganizationService {
         if (!ownerRole) {
           this.logger.error('System role "owner" was not found in database');
           throw new InternalServerErrorException(
-            'System owner role is not configured',
+            'El rol de propietario del sistema no está configurado',
           );
         }
 

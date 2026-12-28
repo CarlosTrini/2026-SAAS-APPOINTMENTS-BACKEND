@@ -40,7 +40,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       !payload.role ||
       !(SYSTEM_ROLES as readonly string[]).includes(payload.role)
     ) {
-      throw new UnauthorizedException('Invalid authentication token');
+      throw new UnauthorizedException('Token de autenticación inválido');
     }
 
     return {

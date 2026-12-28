@@ -27,7 +27,9 @@ export interface ResolvedDashboardDateRange {
 
 function parseYmd(ymd: string): { year: number; month: number; day: number } {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
-    throw new BadRequestException(`Invalid date "${ymd}". Expected YYYY-MM-DD`);
+    throw new BadRequestException(
+      `Fecha inválida "${ymd}". Se esperaba el formato YYYY-MM-DD`,
+    );
   }
 
   const [yStr, mStr, dStr] = ymd.split('-');
@@ -41,7 +43,7 @@ function parseYmd(ymd: string): { year: number; month: number; day: number } {
     check.getUTCMonth() !== month - 1 ||
     check.getUTCDate() !== day
   ) {
-    throw new BadRequestException(`Invalid calendar date "${ymd}"`);
+    throw new BadRequestException(`Fecha de calendario inválida "${ymd}"`);
   }
 
   return { year, month, day };
@@ -151,14 +153,14 @@ export function resolveDashboardDateRange(params: {
     case 'custom': {
       if (!params.startDate || !params.endDate) {
         throw new BadRequestException(
-          'startDate and endDate are required when preset is custom',
+          'Las fechas startDate y endDate son obligatorias cuando el preset es custom',
         );
       }
       parseYmd(params.startDate);
       parseYmd(params.endDate);
       if (params.endDate < params.startDate) {
         throw new BadRequestException(
-          'endDate must be greater than or equal to startDate',
+          'La fecha de fin debe ser mayor o igual a la fecha de inicio',
         );
       }
       startDate = params.startDate;

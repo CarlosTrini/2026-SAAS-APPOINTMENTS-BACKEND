@@ -72,7 +72,7 @@ describe('ResetPasswordService (unit)', () => {
     });
 
     expect(result).toEqual({
-      message: 'Password has been reset successfully',
+      message: 'La contraseña se ha restablecido correctamente',
     });
     expect(authStaffRepository.updatePasswordHash).toHaveBeenCalledTimes(1);
     const [calledStaffId, calledOrgId, updatedHash] = authStaffRepository

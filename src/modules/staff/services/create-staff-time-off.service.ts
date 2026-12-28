@@ -34,7 +34,9 @@ export class CreateStaffTimeOffService {
       Number.isNaN(endsAt.getTime()) ||
       endsAt <= startsAt
     ) {
-      throw new BadRequestException('endsAt must be greater than startsAt');
+      throw new BadRequestException(
+        'La fecha de fin debe ser posterior a la fecha de inicio',
+      );
     }
 
     const staff = await this.staffRepository.findActiveByIdAndOrganization(
@@ -43,7 +45,7 @@ export class CreateStaffTimeOffService {
     );
 
     if (!staff) {
-      throw new NotFoundException('Staff member not found');
+      throw new NotFoundException('Colaborador no encontrado');
     }
 
     const created = await this.timeOffRepository.createTimeOff({

@@ -30,14 +30,16 @@ export class RecordAppointmentPaymentService {
     dto: CreatePaymentDto,
   ): Promise<AppointmentEnrichedResponseDto> {
     if (!Number.isFinite(dto.amount) || dto.amount <= 0) {
-      throw new BadRequestException('Payment amount must be greater than 0');
+      throw new BadRequestException(
+        'El monto del pago debe ser mayor a 0',
+      );
     }
 
     const kind = dto.kind ?? 'payment';
     const paidAt = dto.paidAt ? new Date(dto.paidAt) : new Date();
 
     if (Number.isNaN(paidAt.getTime())) {
-      throw new BadRequestException('Invalid paidAt timestamp');
+      throw new BadRequestException('Fecha de pago (paidAt) inválida');
     }
 
     const result = await this.dataSource.transaction(async (manager) => {
@@ -49,7 +51,7 @@ export class RecordAppointmentPaymentService {
         );
 
       if (!appointment) {
-        throw new NotFoundException('Appointment not found');
+        throw new NotFoundException('Cita no encontrada');
       }
 
       const isOrgWideAdmin =
@@ -63,7 +65,7 @@ export class RecordAppointmentPaymentService {
             manager,
           );
         if (!assignedHqIds.includes(appointment.headquarterId)) {
-          throw new NotFoundException('Appointment not found');
+          throw new NotFoundException('Cita no encontrada');
         }
       }
 
@@ -75,7 +77,7 @@ export class RecordAppointmentPaymentService {
         );
         if (dto.amount > netPaid) {
           throw new BadRequestException(
-            'Refund amount cannot exceed the net amount paid for this appointment',
+            'El monto del reembolso no puede superar el monto neto pagado de la cita',
           );
         }
       }

@@ -26,7 +26,7 @@ export class GetAppointmentByIdService {
       );
 
     if (!appointment) {
-      throw new NotFoundException('Appointment not found');
+      throw new NotFoundException('Cita no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -39,7 +39,7 @@ export class GetAppointmentByIdService {
           user.organizationId,
         );
       if (!assignedHqIds.includes(appointment.headquarterId)) {
-        throw new NotFoundException('Appointment not found');
+        throw new NotFoundException('Cita no encontrada');
       }
     }
 

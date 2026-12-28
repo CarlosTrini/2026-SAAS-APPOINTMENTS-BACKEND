@@ -22,7 +22,7 @@ export class GetMyProfileService {
       this.logger.warn(
         `Profile not found for staff ${user.sub} in organization ${user.organizationId}`,
       );
-      throw new NotFoundException('Profile not found');
+      throw new NotFoundException('Perfil no encontrado');
     }
 
     const role = (staff.role?.code as RoleSystem | undefined) ?? user.role;

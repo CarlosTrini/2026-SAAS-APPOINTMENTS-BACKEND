@@ -26,7 +26,7 @@ export class GetClientHistoryService {
     );
 
     if (!client) {
-      throw new NotFoundException('Client not found');
+      throw new NotFoundException('Cliente no encontrado');
     }
 
     const records = await this.historyRepository.findByClient(

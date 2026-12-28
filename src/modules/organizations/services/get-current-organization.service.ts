@@ -18,7 +18,7 @@ export class GetCurrentOrganizationService {
 
     if (!organization) {
       this.logger.warn(`Active organization not found: ${organizationId}`);
-      throw new NotFoundException('Organization not found');
+      throw new NotFoundException('Organización no encontrada');
     }
 
     return mapOrganizationToResponseDto(organization);

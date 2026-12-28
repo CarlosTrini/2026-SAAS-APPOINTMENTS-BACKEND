@@ -26,7 +26,7 @@ export class GetHeadquarterClosuresService {
       );
 
     if (!headquarter) {
-      throw new NotFoundException('Headquarter not found');
+      throw new NotFoundException('Sede no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -41,7 +41,7 @@ export class GetHeadquarterClosuresService {
         );
 
       if (!isAssigned) {
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
     }
 

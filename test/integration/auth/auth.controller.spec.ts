@@ -24,6 +24,7 @@ import { AuthController } from '@modules/auth/controllers/auth.controller.js';
 import type { AuthLoginResponseDto } from '@modules/auth/dtos/auth-response.dto.js';
 import { ForgotPasswordService } from '@modules/auth/services/forgot-password.service.js';
 import { LoginService } from '@modules/auth/services/login.service.js';
+import { LogoutService } from '@modules/auth/services/logout.service.js';
 import { RegisterOrganizationService } from '@modules/auth/services/register-organization.service.js';
 import { ResetPasswordService } from '@modules/auth/services/reset-password.service.js';
 import { VerifyEmailService } from '@modules/auth/services/verify-email.service.js';
@@ -88,6 +89,7 @@ describe('AuthController & Guards (integration)', () => {
           },
         },
         { provide: LoginService, useValue: loginServiceMock },
+        LogoutService,
         {
           provide: RegisterOrganizationService,
           useValue: registerServiceMock,
@@ -229,6 +231,31 @@ describe('AuthController & Guards (integration)', () => {
     ).toBe(true);
   });
 
+  it('POST /api/v1/auth/logout returns 200 and clears auth_token HttpOnly cookie', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/auth/logout')
+      .expect(200);
+
+    expect(response.body).toEqual({
+      message: 'Sesión cerrada correctamente',
+    });
+
+    const setCookieHeader = response.headers['set-cookie'];
+    const cookies = Array.isArray(setCookieHeader)
+      ? setCookieHeader
+      : [setCookieHeader];
+    expect(
+      cookies.some(
+        (cookie) =>
+          typeof cookie === 'string' &&
+          cookie.includes('auth_token=;') &&
+          cookie.includes('Path=/') &&
+          cookie.includes('HttpOnly') &&
+          cookie.includes('Expires=Thu, 01 Jan 1970 00:00:00 GMT'),
+      ),
+    ).toBe(true);
+  });
+
   it('returns 401 when accessing a protected route without a JWT', async () => {
     const response = await request(app.getHttpServer())
       .get('/api/v1/protected-test')
@@ -265,7 +292,7 @@ describe('AuthController & Guards (integration)', () => {
     expect(response.body).toEqual({
       statusCode: 403,
       error: 'Forbidden',
-      message: 'Insufficient permissions',
+      message: 'No tienes permisos suficientes para realizar esta acción',
       timestamp: expect.any(String),
       path: '/api/v1/protected-test',
     });

@@ -29,6 +29,7 @@ import { AuthController } from '@modules/auth/controllers/auth.controller.js';
 import type { RegisterOrganizationDto } from '@modules/auth/dtos/register-organization.dto.js';
 import { ForgotPasswordService } from '@modules/auth/services/forgot-password.service.js';
 import { LoginService } from '@modules/auth/services/login.service.js';
+import { LogoutService } from '@modules/auth/services/logout.service.js';
 import { RegisterOrganizationService } from '@modules/auth/services/register-organization.service.js';
 import { ResetPasswordService } from '@modules/auth/services/reset-password.service.js';
 import { VerifyEmailService } from '@modules/auth/services/verify-email.service.js';
@@ -135,6 +136,7 @@ describe('Full Lifecycle E2E Smoke (integration)', () => {
         },
         // Auth services
         { provide: LoginService, useValue: { execute: vi.fn() } },
+        LogoutService,
         {
           provide: RegisterOrganizationService,
           useValue: {

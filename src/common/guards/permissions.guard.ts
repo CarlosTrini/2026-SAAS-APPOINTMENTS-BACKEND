@@ -41,7 +41,7 @@ export class PermissionsGuard implements CanActivate {
     const user = request.user;
 
     if (!user) {
-      throw new UnauthorizedException('Authentication required');
+      throw new UnauthorizedException('Se requiere autenticación');
     }
 
     const rows: EffectivePermissionRow[] = await this.dataSource.query(
@@ -55,7 +55,9 @@ export class PermissionsGuard implements CanActivate {
     );
 
     if (!hasAllPermissions) {
-      throw new ForbiddenException('Insufficient permissions');
+      throw new ForbiddenException(
+        'No tienes permisos suficientes para realizar esta acción',
+      );
     }
 
     return true;

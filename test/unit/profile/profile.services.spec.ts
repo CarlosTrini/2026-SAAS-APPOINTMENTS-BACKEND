@@ -332,7 +332,7 @@ describe('Profile Services (unit)', () => {
         { secret: 'test-secret', expiresIn: '30m' },
       );
       expect(resUnverified.message).toBe(
-        'Verification email instructions have been sent',
+        'Se han enviado las instrucciones para verificar tu correo',
       );
 
       // Already verified => does NOT sign JWT
@@ -342,7 +342,9 @@ describe('Profile Services (unit)', () => {
       );
       const resVerified = await service.execute(RECEPTIONIST_USER);
       expect(jwtService.signAsync).not.toHaveBeenCalled();
-      expect(resVerified.message).toBe('Email is already verified');
+      expect(resVerified.message).toBe(
+        'El correo electrónico ya está verificado',
+      );
     });
   });
 });

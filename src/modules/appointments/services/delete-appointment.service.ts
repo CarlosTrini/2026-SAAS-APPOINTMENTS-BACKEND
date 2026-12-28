@@ -25,7 +25,7 @@ export class DeleteAppointmentService {
     );
 
     if (!existing) {
-      throw new NotFoundException('Appointment not found');
+      throw new NotFoundException('Cita no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -38,7 +38,7 @@ export class DeleteAppointmentService {
           user.organizationId,
         );
       if (!assignedHqIds.includes(existing.headquarterId)) {
-        throw new NotFoundException('Appointment not found');
+        throw new NotFoundException('Cita no encontrada');
       }
     }
 
@@ -49,7 +49,7 @@ export class DeleteAppointmentService {
 
     if (paymentsCount > 0) {
       throw new BadRequestException(
-        'Cannot delete an appointment with recorded payments; cancel it instead',
+        'No se puede eliminar una cita con pagos registrados; cancélala en su lugar',
       );
     }
 

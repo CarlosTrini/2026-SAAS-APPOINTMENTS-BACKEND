@@ -44,7 +44,7 @@ export class CreateClientService {
         );
         if (emailExists) {
           throw new ConflictException(
-            'A client with this email already exists in your organization',
+            'Ya existe un cliente con este correo electrónico en tu organización',
           );
         }
       }
@@ -58,7 +58,7 @@ export class CreateClientService {
           );
         if (!hqValid) {
           throw new BadRequestException(
-            'Preferred headquarter does not belong to your organization',
+            'La sede preferida no pertenece a tu organización',
           );
         }
       }

@@ -21,7 +21,7 @@ export class GetClientByIdService {
     );
 
     if (!client) {
-      throw new NotFoundException('Client not found');
+      throw new NotFoundException('Cliente no encontrado');
     }
 
     const [tagRows, statsRows] = await Promise.all([

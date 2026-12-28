@@ -25,7 +25,7 @@ export class GetStaffTimeOffService {
     );
 
     if (!staff) {
-      throw new NotFoundException('Staff member not found');
+      throw new NotFoundException('Colaborador no encontrado');
     }
 
     const rows = await this.timeOffRepository.findByStaff(

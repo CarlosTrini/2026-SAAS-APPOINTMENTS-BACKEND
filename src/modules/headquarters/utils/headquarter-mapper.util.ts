@@ -95,7 +95,7 @@ export function validateDaySchedules(schedules: readonly DaySchedule[]): void {
 
     if (schedule.endTime <= schedule.startTime) {
       throw new BadRequestException(
-        `Invalid schedule for ${schedule.dayOfWeek}: endTime must be after startTime`,
+        `Horario inválido para ${schedule.dayOfWeek}: la hora de fin debe ser posterior a la hora de inicio`,
       );
     }
 
@@ -104,7 +104,7 @@ export function validateDaySchedules(schedules: readonly DaySchedule[]): void {
 
     if (hasBreakStart !== hasBreakEnd) {
       throw new BadRequestException(
-        `Invalid schedule for ${schedule.dayOfWeek}: both breakStartTime and breakEndTime are required when defining a break`,
+        `Horario inválido para ${schedule.dayOfWeek}: debes indicar tanto breakStartTime como breakEndTime para definir un receso`,
       );
     }
 
@@ -115,7 +115,7 @@ export function validateDaySchedules(schedules: readonly DaySchedule[]): void {
         schedule.breakEndTime >= schedule.endTime
       ) {
         throw new BadRequestException(
-          `Invalid break range for ${schedule.dayOfWeek}: expected startTime < breakStartTime < breakEndTime < endTime`,
+          `Rango de receso inválido para ${schedule.dayOfWeek}: se requiere startTime < breakStartTime < breakEndTime < endTime`,
         );
       }
     }

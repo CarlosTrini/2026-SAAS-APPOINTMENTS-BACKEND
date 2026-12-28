@@ -59,7 +59,7 @@ function mapMysqlError(exception: unknown): MappedDatabaseError | null {
     return {
       statusCode: HttpStatus.CONFLICT,
       error: 'Conflict',
-      message: 'A record with the provided unique value already exists',
+      message: 'Ya existe un registro con el valor único proporcionado',
       driverCode: code || '1062',
     };
   }
@@ -68,7 +68,7 @@ function mapMysqlError(exception: unknown): MappedDatabaseError | null {
     return {
       statusCode: HttpStatus.BAD_REQUEST,
       error: 'Bad Request',
-      message: 'Referenced resource does not exist',
+      message: 'El recurso referenciado no existe',
       driverCode: code || '1452',
     };
   }
@@ -78,7 +78,7 @@ function mapMysqlError(exception: unknown): MappedDatabaseError | null {
       statusCode: HttpStatus.CONFLICT,
       error: 'Conflict',
       message:
-        'Resource cannot be deleted because it is referenced by other records',
+        'No se puede eliminar el recurso porque está siendo utilizado por otros registros',
       driverCode: code || '1451',
     };
   }
@@ -87,7 +87,7 @@ function mapMysqlError(exception: unknown): MappedDatabaseError | null {
     return {
       statusCode: HttpStatus.BAD_REQUEST,
       error: 'Bad Request',
-      message: 'Submitted data violates a data integrity constraint',
+      message: 'Los datos enviados incumplen una restricción de integridad',
       driverCode: code || '3819',
     };
   }
@@ -107,7 +107,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = 'Internal Server Error';
-    let message: string | string[] = 'Internal server error';
+    let message: string | string[] = 'Error interno del servidor';
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();

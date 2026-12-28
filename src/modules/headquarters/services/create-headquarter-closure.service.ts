@@ -34,7 +34,9 @@ export class CreateHeadquarterClosureService {
       Number.isNaN(endsAt.getTime()) ||
       endsAt <= startsAt
     ) {
-      throw new BadRequestException('endsAt must be greater than startsAt');
+      throw new BadRequestException(
+        'La fecha de fin debe ser posterior a la fecha de inicio',
+      );
     }
 
     const headquarter =
@@ -44,7 +46,7 @@ export class CreateHeadquarterClosureService {
       );
 
     if (!headquarter) {
-      throw new NotFoundException('Headquarter not found');
+      throw new NotFoundException('Sede no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -59,7 +61,7 @@ export class CreateHeadquarterClosureService {
         );
 
       if (!isAssigned) {
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
     }
 

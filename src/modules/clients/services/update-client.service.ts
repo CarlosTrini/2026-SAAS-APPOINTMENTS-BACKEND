@@ -45,7 +45,7 @@ export class UpdateClientService {
         );
 
       if (!existing) {
-        throw new NotFoundException('Client not found');
+        throw new NotFoundException('Cliente no encontrado');
       }
 
       if (
@@ -61,7 +61,7 @@ export class UpdateClientService {
         );
         if (emailExists) {
           throw new ConflictException(
-            'A client with this email already exists in your organization',
+            'Ya existe un cliente con este correo electrónico en tu organización',
           );
         }
       }
@@ -75,7 +75,7 @@ export class UpdateClientService {
           );
         if (!hqValid) {
           throw new BadRequestException(
-            'Preferred headquarter does not belong to your organization',
+            'La sede preferida no pertenece a tu organización',
           );
         }
       }

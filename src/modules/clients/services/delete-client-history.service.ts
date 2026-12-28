@@ -24,7 +24,7 @@ export class DeleteClientHistoryService {
     );
 
     if (!client) {
-      throw new NotFoundException('Client not found');
+      throw new NotFoundException('Cliente no encontrado');
     }
 
     const deleted = await this.historyRepository.deleteByIdAndClient(
@@ -34,7 +34,7 @@ export class DeleteClientHistoryService {
     );
 
     if (!deleted) {
-      throw new NotFoundException('Client history record not found');
+      throw new NotFoundException('Registro de expediente no encontrado');
     }
 
     this.logger.log(

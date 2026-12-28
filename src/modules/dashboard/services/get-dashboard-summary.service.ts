@@ -37,7 +37,7 @@ export class GetDashboardSummaryService {
       );
 
       if (!targetHq) {
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
 
       selectedHeadquarterIds = [targetHq.id];

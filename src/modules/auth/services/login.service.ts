@@ -21,7 +21,7 @@ export class LoginService {
   constructor(
     private readonly authStaffRepository: AuthStaffRepository,
     private readonly jwtService: JwtService,
-  ) {}
+  ) { }
 
   // Valida credenciales contra staff activo, resuelve sedes y permisos efectivos y emite el JWT de acceso.
   async execute(dto: LoginDto): Promise<AuthLoginResponseDto> {
@@ -31,7 +31,7 @@ export class LoginService {
 
     if (!staff || !staff.passwordHash || staff.status !== 'active') {
       this.logger.warn(`Failed login attempt for email: ${dto.email}`);
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Credenciales inválidas');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -41,13 +41,15 @@ export class LoginService {
 
     if (!isPasswordValid) {
       this.logger.warn(`Invalid password attempt for staffId: ${staff.id}`);
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Credenciales inválidas');
     }
 
     const roleCode = staff.role?.code;
     if (!roleCode || !(SYSTEM_ROLES as readonly string[]).includes(roleCode)) {
       this.logger.error(`Invalid or missing role for staffId: ${staff.id}`);
-      throw new UnauthorizedException('Invalid account role configuration');
+      throw new UnauthorizedException(
+        'Configuración de rol de cuenta inválida',
+      );
     }
     const role = roleCode as RoleSystem;
 
@@ -60,7 +62,7 @@ export class LoginService {
       this.logger.warn(
         `Login blocked because organization ${staff.organizationId} is not active`,
       );
-      throw new UnauthorizedException('Organization is unavailable');
+      throw new UnauthorizedException('La organización no está disponible');
     }
 
     const signedInAt = new Date();
@@ -75,12 +77,12 @@ export class LoginService {
     const [idHeadquarters, permissions] = await Promise.all([
       isOrgWideAdmin
         ? this.authStaffRepository.findActiveOrganizationHeadquarterIds(
-            staff.organizationId,
-          )
+          staff.organizationId,
+        )
         : this.authStaffRepository.findAssignedHeadquarterIds(
-            staff.id,
-            staff.organizationId,
-          ),
+          staff.id,
+          staff.organizationId,
+        ),
       this.authStaffRepository.findEffectivePermissions(
         staff.id,
         staff.organizationId,

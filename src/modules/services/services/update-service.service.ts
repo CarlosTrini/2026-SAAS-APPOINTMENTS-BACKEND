@@ -58,7 +58,7 @@ export class UpdateServiceService {
 
       if (validHqIds.length !== uniqueHeadquarterIds.length) {
         throw new BadRequestException(
-          'One or more headquarters do not belong to your organization',
+          'Una o más sedes no pertenecen a tu organización',
         );
       }
     }
@@ -72,7 +72,7 @@ export class UpdateServiceService {
 
       if (validStaffIds.length !== uniqueStaffIds.length) {
         throw new BadRequestException(
-          'One or more staff members do not belong to your organization',
+          'Uno o más colaboradores no pertenecen a tu organización',
         );
       }
     }
@@ -86,7 +86,7 @@ export class UpdateServiceService {
         );
 
       if (!existing) {
-        throw new NotFoundException('Service not found');
+        throw new NotFoundException('Servicio no encontrado');
       }
 
       if (
@@ -101,7 +101,7 @@ export class UpdateServiceService {
         );
         if (nameExists) {
           throw new ConflictException(
-            'A service with this name already exists',
+            'Ya existe un servicio con este nombre',
           );
         }
       }
@@ -119,7 +119,7 @@ export class UpdateServiceService {
             );
           if (!category) {
             throw new BadRequestException(
-              'Service category does not belong to your organization',
+              'La categoría de servicio no pertenece a tu organización',
             );
           }
           categoryName = category.name;

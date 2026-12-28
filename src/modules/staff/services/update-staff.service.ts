@@ -54,7 +54,7 @@ export class UpdateStaffService {
 
       if (validHeadquarterIds.length !== uniqueHeadquarterIds.length) {
         throw new BadRequestException(
-          'One or more headquarters do not belong to your organization',
+          'Una o más sedes no pertenecen a tu organización',
         );
       }
     }
@@ -72,7 +72,7 @@ export class UpdateStaffService {
       );
 
       if (!existing) {
-        throw new NotFoundException('Staff member not found');
+        throw new NotFoundException('Colaborador no encontrado');
       }
 
       if (
@@ -85,7 +85,9 @@ export class UpdateStaffService {
           manager,
         );
         if (emailExists) {
-          throw new ConflictException('Email is already registered');
+          throw new ConflictException(
+            'El correo electrónico ya está registrado',
+          );
         }
       }
 
@@ -100,7 +102,7 @@ export class UpdateStaffService {
         );
         if (!roleEntity) {
           throw new InternalServerErrorException(
-            'System role is not configured',
+            'El rol del sistema no está configurado',
           );
         }
         nextRoleId = roleEntity.id;

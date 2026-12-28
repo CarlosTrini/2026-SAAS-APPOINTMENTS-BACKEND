@@ -17,15 +17,17 @@ export function validateAppointmentTimeRange(
   endAt: Date | null,
 ): void {
   if (Number.isNaN(startAt.getTime())) {
-    throw new BadRequestException('Invalid startAt timestamp');
+    throw new BadRequestException('Fecha y hora de inicio (startAt) inválida');
   }
 
   if (endAt !== null) {
     if (Number.isNaN(endAt.getTime())) {
-      throw new BadRequestException('Invalid endAt timestamp');
+      throw new BadRequestException('Fecha y hora de fin (endAt) inválida');
     }
     if (endAt <= startAt) {
-      throw new BadRequestException('endAt must be greater than startAt');
+      throw new BadRequestException(
+        'La fecha y hora de fin debe ser posterior a la de inicio',
+      );
     }
   }
 }
@@ -37,7 +39,7 @@ export function resolveAppointmentItemSnapshots(
 ): ResolvedAppointmentItemSnapshot[] {
   if (items.length === 0) {
     throw new BadRequestException(
-      'An appointment must include at least one service item',
+      'Una cita debe incluir al menos un servicio',
     );
   }
 
@@ -51,7 +53,7 @@ export function resolveAppointmentItemSnapshots(
   for (const item of items) {
     if (seenServiceIds.has(item.idService)) {
       throw new BadRequestException(
-        `Duplicate service ${item.idService} in appointment items; increase quantity instead`,
+        `El servicio ${item.idService} está duplicado en la cita; incrementa su cantidad en su lugar`,
       );
     }
     seenServiceIds.add(item.idService);
@@ -59,14 +61,14 @@ export function resolveAppointmentItemSnapshots(
     const catalog = catalogById.get(item.idService);
     if (!catalog) {
       throw new BadRequestException(
-        `Service ${item.idService} does not exist in your organization`,
+        `El servicio ${item.idService} no existe en tu organización`,
       );
     }
 
     const quantity = item.quantity ?? 1;
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
       throw new BadRequestException(
-        'Item quantity must be an integer between 1 and 100',
+        'La cantidad del servicio debe ser un número entero entre 1 y 100',
       );
     }
 
@@ -77,7 +79,7 @@ export function resolveAppointmentItemSnapshots(
       discountPercent > 100
     ) {
       throw new BadRequestException(
-        'Item discountPercent must be between 0 and 100',
+        'El porcentaje de descuento del servicio debe estar entre 0 y 100',
       );
     }
 

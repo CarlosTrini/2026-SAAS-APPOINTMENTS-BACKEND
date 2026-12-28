@@ -16,7 +16,7 @@ export class DeleteStaffService {
   // Aplica soft-delete a un colaborador de la organización bloqueando con 400 si intenta auto-eliminarse.
   async execute(user: JwtPayload, staffId: string): Promise<void> {
     if (staffId === user.sub) {
-      throw new BadRequestException('You cannot delete your own account');
+      throw new BadRequestException('No puedes eliminar tu propia cuenta');
     }
 
     const staff = await this.staffRepository.findActiveByIdAndOrganization(
@@ -25,7 +25,7 @@ export class DeleteStaffService {
     );
 
     if (!staff) {
-      throw new NotFoundException('Staff member not found');
+      throw new NotFoundException('Colaborador no encontrado');
     }
 
     await this.staffRepository.softDeleteByIdAndOrganization(

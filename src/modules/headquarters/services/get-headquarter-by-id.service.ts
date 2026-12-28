@@ -22,7 +22,7 @@ export class GetHeadquarterByIdService {
       );
 
     if (!headquarter) {
-      throw new NotFoundException('Headquarter not found');
+      throw new NotFoundException('Sede no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -40,7 +40,7 @@ export class GetHeadquarterByIdService {
         this.logger.warn(
           `Staff ${user.sub} attempted to access unassigned headquarter ${headquarterId}`,
         );
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
     }
 

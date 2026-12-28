@@ -49,7 +49,7 @@ export class CreateStaffService {
 
     if (validHeadquarterIds.length !== uniqueHeadquarterIds.length) {
       throw new BadRequestException(
-        'One or more headquarters do not belong to your organization',
+        'Una o más sedes no pertenecen a tu organización',
       );
     }
 
@@ -69,7 +69,9 @@ export class CreateStaffService {
         manager,
       );
       if (emailExists) {
-        throw new ConflictException('Email is already registered');
+        throw new ConflictException(
+          'El correo electrónico ya está registrado',
+        );
       }
 
       const roleEntity = await this.staffRepository.findSystemRoleByCode(
@@ -78,7 +80,9 @@ export class CreateStaffService {
       );
       if (!roleEntity) {
         this.logger.error(`System role "${dto.role}" not found`);
-        throw new InternalServerErrorException('System role is not configured');
+        throw new InternalServerErrorException(
+          'El rol del sistema no está configurado',
+        );
       }
 
       const staffRepo = manager.getRepository(StaffEntity);

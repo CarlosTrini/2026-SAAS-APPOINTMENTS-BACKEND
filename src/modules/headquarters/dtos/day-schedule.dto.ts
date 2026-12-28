@@ -25,14 +25,14 @@ export class DayScheduleDto {
   @ApiProperty({ example: '09:00', description: '24h HH:mm format' })
   @IsString()
   @Matches(HH_MM_24H_REGEX, {
-    message: 'startTime must be a valid 24-hour time in HH:mm format',
+    message: 'startTime debe tener un formato válido de 24 horas (HH:mm)',
   })
   startTime: string;
 
   @ApiProperty({ example: '18:00', description: '24h HH:mm format' })
   @IsString()
   @Matches(HH_MM_24H_REGEX, {
-    message: 'endTime must be a valid 24-hour time in HH:mm format',
+    message: 'endTime debe tener un formato válido de 24 horas (HH:mm)',
   })
   endTime: string;
 
@@ -40,7 +40,7 @@ export class DayScheduleDto {
   @IsOptional()
   @IsString()
   @Matches(HH_MM_24H_REGEX, {
-    message: 'breakStartTime must be a valid 24-hour time in HH:mm format',
+    message: 'breakStartTime debe tener un formato válido de 24 horas (HH:mm)',
   })
   breakStartTime?: string;
 
@@ -48,7 +48,7 @@ export class DayScheduleDto {
   @IsOptional()
   @IsString()
   @Matches(HH_MM_24H_REGEX, {
-    message: 'breakEndTime must be a valid 24-hour time in HH:mm format',
+    message: 'breakEndTime debe tener un formato válido de 24 horas (HH:mm)',
   })
   breakEndTime?: string;
 }

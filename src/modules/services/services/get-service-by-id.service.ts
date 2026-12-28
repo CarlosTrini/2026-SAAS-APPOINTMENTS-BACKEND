@@ -21,7 +21,7 @@ export class GetServiceByIdService {
     );
 
     if (!service) {
-      throw new NotFoundException('Service not found');
+      throw new NotFoundException('Servicio no encontrado');
     }
 
     const [headquarters, staff] = await Promise.all([

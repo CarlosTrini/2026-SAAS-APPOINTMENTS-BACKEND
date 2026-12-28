@@ -25,7 +25,7 @@ export class DeleteHeadquarterClosureService {
       );
 
     if (!headquarter) {
-      throw new NotFoundException('Headquarter not found');
+      throw new NotFoundException('Sede no encontrada');
     }
 
     const isOrgWideAdmin =
@@ -40,7 +40,7 @@ export class DeleteHeadquarterClosureService {
         );
 
       if (!isAssigned) {
-        throw new NotFoundException('Headquarter not found');
+        throw new NotFoundException('Sede no encontrada');
       }
     }
 
@@ -51,7 +51,7 @@ export class DeleteHeadquarterClosureService {
     );
 
     if (!deleted) {
-      throw new NotFoundException('Headquarter closure not found');
+      throw new NotFoundException('Cierre de sede no encontrado');
     }
 
     this.logger.log(

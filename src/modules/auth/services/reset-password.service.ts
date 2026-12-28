@@ -35,13 +35,17 @@ export class ResetPasswordService {
       typeof decoded.sub !== 'string' ||
       decoded.purpose !== 'password_reset'
     ) {
-      throw new BadRequestException('Invalid or expired password reset token');
+      throw new BadRequestException(
+        'El token para restablecer la contraseña es inválido o ha expirado',
+      );
     }
 
     const staff = await this.authStaffRepository.findActiveById(decoded.sub);
 
     if (!staff || !staff.passwordHash || staff.status !== 'active') {
-      throw new BadRequestException('Invalid or expired password reset token');
+      throw new BadRequestException(
+        'El token para restablecer la contraseña es inválido o ha expirado',
+      );
     }
 
     const jwtSecret = this.configService.get('JWT_SECRET', { infer: true });
@@ -57,7 +61,7 @@ export class ResetPasswordService {
 
       if (verified.purpose !== 'password_reset' || verified.sub !== staff.id) {
         throw new BadRequestException(
-          'Invalid or expired password reset token',
+          'El token para restablecer la contraseña es inválido o ha expirado',
         );
       }
     } catch (error) {
@@ -67,7 +71,9 @@ export class ResetPasswordService {
       this.logger.warn(
         `Invalid or expired password reset token for staffId: ${staff.id}`,
       );
-      throw new BadRequestException('Invalid or expired password reset token');
+      throw new BadRequestException(
+        'El token para restablecer la contraseña es inválido o ha expirado',
+      );
     }
 
     const newPasswordHash = await bcrypt.hash(dto.password, BCRYPT_SALT_ROUNDS);
@@ -79,6 +85,6 @@ export class ResetPasswordService {
 
     this.logger.log(`Password reset completed for staffId: ${staff.id}`);
 
-    return { message: 'Password has been reset successfully' };
+    return { message: 'La contraseña se ha restablecido correctamente' };
   }
 }

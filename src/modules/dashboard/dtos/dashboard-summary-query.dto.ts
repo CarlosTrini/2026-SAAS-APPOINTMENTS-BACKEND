@@ -38,7 +38,7 @@ export class DashboardSummaryQueryDto {
   @IsOptional()
   @IsString()
   @Matches(YYYY_MM_DD_REGEX, {
-    message: 'startDate must be in YYYY-MM-DD format',
+    message: 'startDate debe tener el formato YYYY-MM-DD',
   })
   startDate?: string;
 
@@ -49,7 +49,7 @@ export class DashboardSummaryQueryDto {
   @IsOptional()
   @IsString()
   @Matches(YYYY_MM_DD_REGEX, {
-    message: 'endDate must be in YYYY-MM-DD format',
+    message: 'endDate debe tener el formato YYYY-MM-DD',
   })
   endDate?: string;
 }

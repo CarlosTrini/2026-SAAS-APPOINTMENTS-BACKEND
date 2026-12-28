@@ -33,6 +33,7 @@ import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
 import { VerifyEmailDto } from '../dtos/verify-email.dto.js';
 import { ForgotPasswordService } from '../services/forgot-password.service.js';
 import { LoginService } from '../services/login.service.js';
+import { LogoutService } from '../services/logout.service.js';
 import { RegisterOrganizationService } from '../services/register-organization.service.js';
 import { ResetPasswordService } from '../services/reset-password.service.js';
 import { VerifyEmailService } from '../services/verify-email.service.js';
@@ -44,6 +45,7 @@ import { AUTH_COOKIE_NAME } from '../strategies/jwt.strategy.js';
 export class AuthController {
   constructor(
     private readonly loginService: LoginService,
+    private readonly logoutService: LogoutService,
     private readonly registerOrganizationService: RegisterOrganizationService,
     private readonly forgotPasswordService: ForgotPasswordService,
     private readonly resetPasswordService: ResetPasswordService,
@@ -121,15 +123,36 @@ export class AuthController {
     return this.verifyEmailService.execute(dto);
   }
 
-  private setAuthCookie(res: Response, token: string): void {
+  // Ruta pública POST /auth/logout para eliminar la cookie HttpOnly auth_token y cerrar la sesión.
+  @Post('logout')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Clear HttpOnly auth cookie and close session' })
+  @ApiOkResponse({ type: AuthMessageResponseDto })
+  logout(
+    @Res({ passthrough: true }) res: Response,
+  ): AuthMessageResponseDto {
+    this.clearAuthCookie(res);
+    return this.logoutService.execute();
+  }
+
+  private getAuthCookieOptions() {
     const isProduction =
       this.configService.get('NODE_ENV', { infer: true }) === 'production';
 
-    res.cookie(AUTH_COOKIE_NAME, token, {
+    return {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: 'lax' as const,
       secure: isProduction,
       path: '/',
-    });
+    };
+  }
+
+  private setAuthCookie(res: Response, token: string): void {
+    res.cookie(AUTH_COOKIE_NAME, token, this.getAuthCookieOptions());
+  }
+
+  private clearAuthCookie(res: Response): void {
+    res.clearCookie(AUTH_COOKIE_NAME, this.getAuthCookieOptions());
   }
 }

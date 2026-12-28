@@ -24,11 +24,11 @@ export class RequestEmailVerificationService {
     );
 
     if (!staff) {
-      throw new NotFoundException('Profile not found');
+      throw new NotFoundException('Perfil no encontrado');
     }
 
     if (staff.emailVerifiedAt !== null) {
-      return { message: 'Email is already verified' };
+      return { message: 'El correo electrónico ya está verificado' };
     }
 
     const jwtSecret = this.configService.get('JWT_SECRET', { infer: true });
@@ -51,6 +51,8 @@ export class RequestEmailVerificationService {
       );
     }
 
-    return { message: 'Verification email instructions have been sent' };
+    return {
+      message: 'Se han enviado las instrucciones para verificar tu correo',
+    };
   }
 }

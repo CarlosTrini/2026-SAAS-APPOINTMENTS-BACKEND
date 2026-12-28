@@ -40,7 +40,7 @@ export class UpdateCurrentOrganizationService {
       this.logger.warn(
         `Cannot update organization ${organizationId}: not found`,
       );
-      throw new NotFoundException('Organization not found');
+      throw new NotFoundException('Organización no encontrada');
     }
 
     this.logger.log(`Updated organization ${organizationId}`);

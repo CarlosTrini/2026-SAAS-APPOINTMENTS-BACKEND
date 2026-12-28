@@ -7,7 +7,7 @@ import type { ForgotPasswordDto } from '../dtos/forgot-password.dto.js';
 import { AuthStaffRepository } from '../repositories/auth-staff.repository.js';
 
 const GENERIC_FORGOT_PASSWORD_MESSAGE =
-  'If an account with that email exists, a password reset link has been sent.';
+  'Si existe una cuenta asociada a ese correo, se ha enviado un enlace para restablecer la contraseña.';
 
 @Injectable()
 export class ForgotPasswordService {

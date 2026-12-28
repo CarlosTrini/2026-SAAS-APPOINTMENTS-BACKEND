@@ -26,7 +26,9 @@ export class CheckHealthService {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
       this.logger.error(`Database health check failed: ${errorMessage}`);
-      throw new ServiceUnavailableException('Database connection failed');
+      throw new ServiceUnavailableException(
+        'Error de conexión con la base de datos',
+      );
     }
   }
 }

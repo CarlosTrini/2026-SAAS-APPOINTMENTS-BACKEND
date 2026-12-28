@@ -113,7 +113,7 @@ describe('HttpExceptionFilter (unit — MySQL error mapping)', () => {
     expect(body).toEqual({
       statusCode: 500,
       error: 'Internal Server Error',
-      message: 'Internal server error',
+      message: 'Error interno del servidor',
       timestamp: expect.any(String),
       path: '/api/v1/appointments',
     });

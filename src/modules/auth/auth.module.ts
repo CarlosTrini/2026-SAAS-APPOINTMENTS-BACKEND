@@ -15,6 +15,7 @@ import { AuthController } from './controllers/auth.controller.js';
 import { AuthStaffRepository } from './repositories/auth-staff.repository.js';
 import { ForgotPasswordService } from './services/forgot-password.service.js';
 import { LoginService } from './services/login.service.js';
+import { LogoutService } from './services/logout.service.js';
 import { RegisterOrganizationService } from './services/register-organization.service.js';
 import { ResetPasswordService } from './services/reset-password.service.js';
 import { VerifyEmailService } from './services/verify-email.service.js';
@@ -49,6 +50,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     JwtStrategy,
     AuthStaffRepository,
     LoginService,
+    LogoutService,
     RegisterOrganizationService,
     ForgotPasswordService,
     ResetPasswordService,
@@ -56,6 +58,7 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
   ],
   exports: [
     LoginService,
+    LogoutService,
     RegisterOrganizationService,
     ForgotPasswordService,
     ResetPasswordService,

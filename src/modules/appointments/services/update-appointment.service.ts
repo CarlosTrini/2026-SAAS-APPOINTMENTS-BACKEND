@@ -44,7 +44,7 @@ export class UpdateAppointmentService {
         );
 
       if (!existing) {
-        throw new NotFoundException('Appointment not found');
+        throw new NotFoundException('Cita no encontrada');
       }
 
       const isOrgWideAdmin =
@@ -58,7 +58,7 @@ export class UpdateAppointmentService {
             manager,
           );
         if (!assignedHqIds.includes(existing.headquarterId)) {
-          throw new NotFoundException('Appointment not found');
+          throw new NotFoundException('Cita no encontrada');
         }
       }
 
@@ -83,7 +83,7 @@ export class UpdateAppointmentService {
           );
         if (!staffValid) {
           throw new BadRequestException(
-            'Staff member does not belong to your organization',
+            'El colaborador no pertenece a tu organización',
           );
         }
       }
@@ -113,12 +113,12 @@ export class UpdateAppointmentService {
 
         if (hasClosure) {
           throw new ConflictException(
-            'Headquarter is closed during the selected time slot',
+            'La sede se encuentra cerrada en el horario seleccionado',
           );
         }
         if (hasTimeOff) {
           throw new ConflictException(
-            'Staff member has scheduled time off during the selected time slot',
+            'El colaborador tiene una ausencia programada en el horario seleccionado',
           );
         }
 
@@ -134,7 +134,7 @@ export class UpdateAppointmentService {
             );
           if (hasOverlap) {
             throw new ConflictException(
-              'Staff member already has an overlapping appointment in this time slot',
+              'El colaborador ya tiene otra cita empalmada en el horario seleccionado',
             );
           }
         }
