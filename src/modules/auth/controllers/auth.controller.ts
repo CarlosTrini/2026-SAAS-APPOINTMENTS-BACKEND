@@ -1,0 +1,135 @@
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import type { Response } from 'express';
+import { Public } from '@common/decorators/public.decorator.js';
+import type { EnvConfig } from '@config/env.schema.js';
+import {
+  AuthLoginResponseDto,
+  AuthMessageResponseDto,
+  AuthRegisterResponseDto,
+} from '../dtos/auth-response.dto.js';
+import { ForgotPasswordDto } from '../dtos/forgot-password.dto.js';
+import { LoginDto } from '../dtos/login.dto.js';
+import { RegisterOrganizationDto } from '../dtos/register-organization.dto.js';
+import { ResetPasswordDto } from '../dtos/reset-password.dto.js';
+import { VerifyEmailDto } from '../dtos/verify-email.dto.js';
+import { ForgotPasswordService } from '../services/forgot-password.service.js';
+import { LoginService } from '../services/login.service.js';
+import { RegisterOrganizationService } from '../services/register-organization.service.js';
+import { ResetPasswordService } from '../services/reset-password.service.js';
+import { VerifyEmailService } from '../services/verify-email.service.js';
+import { AUTH_COOKIE_NAME } from '../strategies/jwt.strategy.js';
+
+@ApiTags('Auth')
+@UseGuards(ThrottlerGuard)
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly loginService: LoginService,
+    private readonly registerOrganizationService: RegisterOrganizationService,
+    private readonly forgotPasswordService: ForgotPasswordService,
+    private readonly resetPasswordService: ResetPasswordService,
+    private readonly verifyEmailService: VerifyEmailService,
+    private readonly configService: ConfigService<EnvConfig, true>,
+  ) {}
+
+  // Ruta pública POST /auth/login para autenticar colaborador, emitir JWT y setear la cookie auth_token.
+  @Post('login')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Authenticate staff member and issue JWT' })
+  @ApiOkResponse({ type: AuthLoginResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Invalid credentials or inactive account' })
+  async login(
+    @Body() dto: LoginDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthLoginResponseDto> {
+    const result = await this.loginService.execute(dto);
+    this.setAuthCookie(res, result.user.token);
+    return result;
+  }
+
+  // Ruta pública POST /auth/register para crear una organización SaaS, su sede matriz y su propietario (owner).
+  @Post('register')
+  @Public()
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Register a new SaaS organization, main headquarter, and owner',
+  })
+  @ApiCreatedResponse({ type: AuthRegisterResponseDto })
+  @ApiConflictResponse({ description: 'Email is already registered' })
+  async register(
+    @Body() dto: RegisterOrganizationDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<AuthRegisterResponseDto> {
+    const result = await this.registerOrganizationService.execute(dto);
+    this.setAuthCookie(res, result.user.token);
+    return result;
+  }
+
+  // Ruta pública POST /auth/forgot-password para generar un token JWT stateless de recuperación de contraseña.
+  @Post('forgot-password')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Request a stateless password reset token' })
+  @ApiOkResponse({ type: AuthMessageResponseDto })
+  forgotPassword(
+    @Body() dto: ForgotPasswordDto,
+  ): Promise<AuthMessageResponseDto> {
+    return this.forgotPasswordService.execute(dto);
+  }
+
+  // Ruta pública POST /auth/reset-password para restablecer la contraseña usando el token stateless recibido.
+  @Post('reset-password')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Reset password using a stateless JWT reset token' })
+  @ApiOkResponse({ type: AuthMessageResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid or expired reset token' })
+  resetPassword(
+    @Body() dto: ResetPasswordDto,
+  ): Promise<AuthMessageResponseDto> {
+    return this.resetPasswordService.execute(dto);
+  }
+
+  // Ruta pública POST /auth/verify-email para confirmar el correo del colaborador con un token JWT stateless.
+  @Post('verify-email')
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Verify staff email using a stateless JWT token' })
+  @ApiOkResponse({ type: AuthMessageResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid or expired verification token' })
+  verifyEmail(@Body() dto: VerifyEmailDto): Promise<AuthMessageResponseDto> {
+    return this.verifyEmailService.execute(dto);
+  }
+
+  private setAuthCookie(res: Response, token: string): void {
+    const isProduction =
+      this.configService.get('NODE_ENV', { infer: true }) === 'production';
+
+    res.cookie(AUTH_COOKIE_NAME, token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: isProduction,
+      path: '/',
+    });
+  }
+}

@@ -1,0 +1,193 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import { CurrentUser } from '@common/decorators/current-user.decorator.js';
+import { RequirePermissions } from '@common/decorators/require-permissions.decorator.js';
+import type { ResponseDataPaginated } from '@common/dtos/paginated-response.dto.js';
+import { JwtAuthGuard } from '@common/guards/jwt-auth.guard.js';
+import { PermissionsGuard } from '@common/guards/permissions.guard.js';
+import type { JwtPayload } from '@common/types/jwt-payload.js';
+import { CreateServiceCategoryDto } from '../dtos/create-service-category.dto.js';
+import { CreateServiceDto } from '../dtos/create-service.dto.js';
+import { ServiceCategoryResponseDto } from '../dtos/service-category-response.dto.js';
+import {
+  ServiceMetricsResponseDto,
+  ServiceResponseDto,
+} from '../dtos/service-response.dto.js';
+import { ServicesQueryDto } from '../dtos/services-query.dto.js';
+import { UpdateServiceDto } from '../dtos/update-service.dto.js';
+import { CreateServiceCategoryService } from '../services/create-service-category.service.js';
+import { CreateServiceService } from '../services/create-service.service.js';
+import { DeleteServiceService } from '../services/delete-service.service.js';
+import { GetServiceByIdService } from '../services/get-service-by-id.service.js';
+import { GetServiceCategoriesService } from '../services/get-service-categories.service.js';
+import { GetServiceMetricsService } from '../services/get-service-metrics.service.js';
+import { GetServicesPaginatedService } from '../services/get-services-paginated.service.js';
+import { UpdateServiceService } from '../services/update-service.service.js';
+
+@ApiTags('Services')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
+@Controller('services')
+export class ServicesController {
+  constructor(
+    private readonly getServiceCategoriesService: GetServiceCategoriesService,
+    private readonly createServiceCategoryService: CreateServiceCategoryService,
+    private readonly getServicesPaginatedService: GetServicesPaginatedService,
+    private readonly getServiceMetricsService: GetServiceMetricsService,
+    private readonly getServiceByIdService: GetServiceByIdService,
+    private readonly createServiceService: CreateServiceService,
+    private readonly updateServiceService: UpdateServiceService,
+    private readonly deleteServiceService: DeleteServiceService,
+  ) {}
+
+  // Ruta GET /services/categories para listar las categorías de servicios de la organización.
+  @Get('categories')
+  @RequirePermissions('services:read')
+  @ApiOperation({ summary: 'List service categories for the organization' })
+  @ApiOkResponse({ type: [ServiceCategoryResponseDto] })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  findCategories(
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ServiceCategoryResponseDto[]> {
+    return this.getServiceCategoriesService.execute(user);
+  }
+
+  // Ruta POST /services/categories para crear una nueva categoría única dentro de la organización.
+  @Post('categories')
+  @RequirePermissions('services:create')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Create a service category for the organization' })
+  @ApiCreatedResponse({ type: ServiceCategoryResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @ApiConflictResponse({ description: 'Category name already exists' })
+  createCategory(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreateServiceCategoryDto,
+  ): Promise<ServiceCategoryResponseDto> {
+    return this.createServiceCategoryService.execute(user, dto);
+  }
+
+  // Ruta GET /services/metrics para obtener métricas agregadas del catálogo de servicios.
+  @Get('metrics')
+  @RequirePermissions('services:read')
+  @ApiOperation({ summary: 'Get service catalog metrics for the organization' })
+  @ApiOkResponse({ type: ServiceMetricsResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  getMetrics(
+    @CurrentUser() user: JwtPayload,
+  ): Promise<ServiceMetricsResponseDto> {
+    return this.getServiceMetricsService.execute(user);
+  }
+
+  // Ruta GET /services para listar servicios paginados con filtros de sede, categoría y disponibilidad.
+  @Get()
+  @RequirePermissions('services:read')
+  @ApiOperation({ summary: 'List services with pagination and filters' })
+  @ApiOkResponse({ description: 'Paginated service list' })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  findAll(
+    @CurrentUser() user: JwtPayload,
+    @Query() query: ServicesQueryDto,
+  ): Promise<ResponseDataPaginated<ServiceResponseDto>> {
+    return this.getServicesPaginatedService.execute(user, query);
+  }
+
+  // Ruta GET /services/:id para consultar el detalle de un servicio con precios por sede y especialistas.
+  @Get(':id')
+  @RequirePermissions('services:read')
+  @ApiOperation({ summary: 'Get service details' })
+  @ApiOkResponse({ type: ServiceResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @ApiNotFoundResponse({ description: 'Service not found' })
+  findOne(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ServiceResponseDto> {
+    return this.getServiceByIdService.execute(user, id);
+  }
+
+  // Ruta POST /services para crear un servicio con asignación a sedes, priceOverrides y staff.
+  @Post()
+  @RequirePermissions('services:create')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({
+    summary: 'Create a service with headquarter price overrides and staff',
+  })
+  @ApiCreatedResponse({ type: ServiceResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @ApiConflictResponse({ description: 'Service name already exists' })
+  @ApiBadRequestResponse({ description: 'Invalid payload or relations' })
+  create(
+    @CurrentUser() user: JwtPayload,
+    @Body() dto: CreateServiceDto,
+  ): Promise<ServiceResponseDto> {
+    return this.createServiceService.execute(user, dto);
+  }
+
+  // Ruta PATCH /services/:id para actualizar un servicio, sus precios por sede y sus especialistas.
+  @Patch(':id')
+  @RequirePermissions('services:update')
+  @ApiOperation({
+    summary: 'Update a service, headquarter price overrides and staff',
+  })
+  @ApiOkResponse({ type: ServiceResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @ApiNotFoundResponse({ description: 'Service not found' })
+  @ApiConflictResponse({ description: 'Service name already exists' })
+  @ApiBadRequestResponse({ description: 'Invalid payload or relations' })
+  update(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateServiceDto,
+  ): Promise<ServiceResponseDto> {
+    return this.updateServiceService.execute(user, id, dto);
+  }
+
+  // Ruta DELETE /services/:id para aplicar soft-delete a un servicio del catálogo.
+  @Delete(':id')
+  @RequirePermissions('services:delete')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Soft-delete a service' })
+  @ApiNoContentResponse({ description: 'Service soft-deleted' })
+  @ApiUnauthorizedResponse({ description: 'Authentication required' })
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @ApiNotFoundResponse({ description: 'Service not found' })
+  remove(
+    @CurrentUser() user: JwtPayload,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.deleteServiceService.execute(user, id);
+  }
+}
