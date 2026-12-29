@@ -14,6 +14,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { trimToNull } from '@common/utils/string-transform.util.js';
 
 const YYYY_MM_DD_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -28,18 +29,14 @@ export class CreateClientHistoryAttachmentDto {
 
   @ApiPropertyOptional({ example: 'image/jpeg' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(100)
   mimeType?: string | null;
 
   @ApiPropertyOptional({ example: 'Radiografía panorámica inicial' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(255)
   caption?: string | null;
@@ -67,11 +64,13 @@ export class CreateClientHistoryDto {
 
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUUID('4')
   idAppointment?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUUID('4')
   idService?: string | null;
 
@@ -95,9 +94,7 @@ export class CreateClientHistoryDto {
 
   @ApiPropertyOptional({ example: 'Recomendar cepillo de cerdas suaves.' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(3000)
   notes?: string | null;
@@ -107,6 +104,7 @@ export class CreateClientHistoryDto {
     description: 'Recommended follow-up date (YYYY-MM-DD)',
   })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @Matches(YYYY_MM_DD_REGEX, {
     message: 'nextVisitRecommendation debe tener el formato YYYY-MM-DD',

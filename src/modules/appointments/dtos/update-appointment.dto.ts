@@ -13,6 +13,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { trimToNull } from '@common/utils/string-transform.util.js';
 import { AppointmentItemDto } from './appointment-item.dto.js';
 
 export class UpdateAppointmentDto {
@@ -32,6 +33,7 @@ export class UpdateAppointmentDto {
     description: 'Set null for open-ended appointment',
   })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsDateString()
   endAt?: string | null;
 
@@ -45,9 +47,7 @@ export class UpdateAppointmentDto {
 
   @ApiPropertyOptional()
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(2000)
   notes?: string | null;

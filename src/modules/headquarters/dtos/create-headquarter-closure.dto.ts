@@ -1,8 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsDateString, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsDateString, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { trimToNull } from '@common/utils/string-transform.util.js';
 
 export class CreateHeadquarterClosureDto {
+
   @ApiProperty({
     format: 'date-time',
     example: '2026-12-25T00:00:00.000Z',
@@ -21,9 +23,7 @@ export class CreateHeadquarterClosureDto {
 
   @ApiPropertyOptional({ example: 'Día festivo nacional' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(255)
   reason?: string | null;

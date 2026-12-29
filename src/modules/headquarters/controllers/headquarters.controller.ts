@@ -59,7 +59,7 @@ export class HeadquartersController {
     private readonly getHeadquarterClosuresService: GetHeadquarterClosuresService,
     private readonly createHeadquarterClosureService: CreateHeadquarterClosureService,
     private readonly deleteHeadquarterClosureService: DeleteHeadquarterClosureService,
-  ) {}
+  ) { }
 
   // Ruta GET /headquarters para listar sedes paginadas de la organización (restringido a sedes asignadas si no es admin).
   @Get()
@@ -142,7 +142,7 @@ export class HeadquartersController {
     return this.deleteHeadquarterService.execute(user, id);
   }
 
-  // Ruta GET /headquarters/:id/closures para listar los cierres excepcionales de una sede.
+  // Ruta GET /headquarters/:id/closures para listar los cierres excepcionales de una sede. id = id de la sede
   @Get(':id/closures')
   @RequirePermissions('headquarters:read')
   @ApiOperation({ summary: 'List exceptional closures for a headquarter' })
@@ -157,7 +157,7 @@ export class HeadquartersController {
     return this.getHeadquarterClosuresService.execute(user, id);
   }
 
-  // Ruta POST /headquarters/:id/closures para registrar un cierre excepcional en una sede (requiere headquarters:update).
+  // Ruta POST /headquarters/:id/closures para registrar un cierre excepcional en una sede (requiere headquarters:update). id=id de sede
   @Post(':id/closures')
   @RequirePermissions('headquarters:update')
   @HttpCode(HttpStatus.CREATED)
@@ -175,7 +175,7 @@ export class HeadquartersController {
     return this.createHeadquarterClosureService.execute(user, id, dto);
   }
 
-  // Ruta DELETE /headquarters/:id/closures/:closureId para eliminar un cierre excepcional de una sede.
+  // Ruta DELETE /headquarters/:id/closures/:closureId para eliminar un cierre excepcional de una sede. id= id de sede
   @Delete(':id/closures/:closureId')
   @RequirePermissions('headquarters:update')
   @HttpCode(HttpStatus.NO_CONTENT)

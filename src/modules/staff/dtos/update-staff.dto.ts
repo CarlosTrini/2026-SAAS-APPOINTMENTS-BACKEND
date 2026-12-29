@@ -21,6 +21,10 @@ import {
   type RoleSystem,
   type SystemPermission,
 } from '@common/constants/permissions.constant.js';
+import {
+  trimToNull,
+  trimUpperToNull,
+} from '@common/utils/string-transform.util.js';
 import { DayScheduleDto } from '@modules/headquarters/dtos/day-schedule.dto.js';
 import type { StaffStatus } from '../entities/staff.entity.js';
 
@@ -64,9 +68,7 @@ export class UpdateStaffDto {
 
   @ApiPropertyOptional({ example: '+525512345678' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   phone?: string | null;
@@ -97,92 +99,76 @@ export class UpdateStaffDto {
 
   @ApiPropertyOptional({ example: 'Especialista Dental' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(120)
   jobPosition?: string | null;
 
   @ApiPropertyOptional({ example: 'https://cdn.clinica.com/avatar.jpg' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUrl({ require_tld: false })
   @MaxLength(500)
   imageUrl?: string | null;
 
   @ApiPropertyOptional({ example: 'María Mendoza' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(120)
   emergencyContactName?: string | null;
 
   @ApiPropertyOptional({ example: '+525598765432' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   emergencyContactPhone?: string | null;
 
   @ApiPropertyOptional({ example: 'Av. Reforma 456' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(150)
   street?: string | null;
 
   @ApiPropertyOptional({ example: 'Ciudad de México' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(100)
   city?: string | null;
 
   @ApiPropertyOptional({ example: 'CDMX' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(100)
   state?: string | null;
 
   @ApiPropertyOptional({ example: '06600' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(20)
   zipCode?: string | null;
 
   @ApiPropertyOptional({ example: 'MX' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toUpperCase() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimUpperToNull(value))
   @IsString()
   @Length(2, 2)
   countryCode?: string | null;
 
   @ApiPropertyOptional({ example: '2026-01-15' })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsDateString()
   hiredAt?: string | null;
 
   @ApiPropertyOptional({ example: '2026-12-31' })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsDateString()
   terminatedAt?: string | null;
 

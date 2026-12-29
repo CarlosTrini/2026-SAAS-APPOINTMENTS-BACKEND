@@ -16,6 +16,10 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import {
+  trimLowerToNull,
+  trimToNull,
+} from '@common/utils/string-transform.util.js';
 import type { HeadquarterStatus } from '../entities/headquarter.entity.js';
 import { DayScheduleDto } from './day-schedule.dto.js';
 
@@ -56,36 +60,28 @@ export class CreateHeadquarterDto {
 
   @ApiPropertyOptional({ example: 'roma@clinica.com' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimLowerToNull(value))
   @IsEmail()
   @MaxLength(255)
   email?: string | null;
 
   @ApiPropertyOptional({ example: '+525512345678' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   phone?: string | null;
 
   @ApiPropertyOptional({ example: '+525512345678' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   whatsapp?: string | null;
 
   @ApiPropertyOptional({ example: 'https://cdn.clinica.com/hq-roma.jpg' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUrl({ require_tld: false })
   @MaxLength(500)
   imageUrl?: string | null;
@@ -101,27 +97,21 @@ export class CreateHeadquarterDto {
 
   @ApiPropertyOptional({ example: '123' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(20)
   extNumber?: string | null;
 
   @ApiPropertyOptional({ example: '4B' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(20)
   intNumber?: string | null;
 
   @ApiPropertyOptional({ example: 'Roma Norte' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(120)
   neighborhood?: string | null;

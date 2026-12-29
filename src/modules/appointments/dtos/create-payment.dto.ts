@@ -9,6 +9,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { trimToNull } from '@common/utils/string-transform.util.js';
 import {
   PAYMENT_KINDS,
   PAYMENT_METHODS,
@@ -34,18 +35,14 @@ export class CreatePaymentDto {
 
   @ApiPropertyOptional({ example: 'TXN-987654' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(120)
   reference?: string | null;
 
   @ApiPropertyOptional({ example: 'Anticipo 50%' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(500)
   notes?: string | null;

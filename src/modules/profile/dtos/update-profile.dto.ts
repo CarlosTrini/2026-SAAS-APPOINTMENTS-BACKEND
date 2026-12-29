@@ -8,6 +8,10 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import {
+  trimToNull,
+  trimUpperToNull,
+} from '@common/utils/string-transform.util.js';
 
 export class UpdateProfileDto {
   @ApiPropertyOptional({ example: 'Ana' })
@@ -41,72 +45,56 @@ export class UpdateProfileDto {
 
   @ApiPropertyOptional({ example: '+525512345678' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   phone?: string | null;
 
   @ApiPropertyOptional({ example: 'Luis García' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(120)
   emergencyContactName?: string | null;
 
   @ApiPropertyOptional({ example: '+525598765432' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   emergencyContactPhone?: string | null;
 
   @ApiPropertyOptional({ example: 'Av. Reforma 123' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(150)
   street?: string | null;
 
   @ApiPropertyOptional({ example: 'Ciudad de México' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(100)
   city?: string | null;
 
   @ApiPropertyOptional({ example: 'CDMX' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(100)
   state?: string | null;
 
   @ApiPropertyOptional({ example: '06600' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(20)
   zipCode?: string | null;
 
   @ApiPropertyOptional({ example: 'MX' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toUpperCase() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimUpperToNull(value))
   @IsString()
   @Length(2, 2)
   countryCode?: string | null;

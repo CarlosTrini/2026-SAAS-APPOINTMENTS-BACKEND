@@ -14,6 +14,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { trimToNull } from '@common/utils/string-transform.util.js';
 import {
   APPOINTMENT_SOURCES,
   type AppointmentSource,
@@ -44,6 +45,7 @@ export class CreateAppointmentDto {
     description: 'Optional end time; null means open-ended appointment',
   })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsDateString()
   endAt?: string | null;
 
@@ -62,15 +64,14 @@ export class CreateAppointmentDto {
 
   @ApiPropertyOptional({ example: 'Cliente prefiere atención en planta baja' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(2000)
   notes?: string | null;
 
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUUID('4')
   rescheduledFromId?: string | null;
 

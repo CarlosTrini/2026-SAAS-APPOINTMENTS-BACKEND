@@ -9,6 +9,10 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
+import {
+  trimLowerToNull,
+  trimToNull,
+} from '@common/utils/string-transform.util.js';
 
 export class UpdateOrganizationDto {
   @ApiPropertyOptional({ example: 'Clínica Dental Sonrisa' })
@@ -23,45 +27,35 @@ export class UpdateOrganizationDto {
 
   @ApiPropertyOptional({ example: 'Clínica Dental Sonrisa S.A. de C.V.' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(180)
   legalName?: string | null;
 
   @ApiPropertyOptional({ example: 'CDS200101ABC' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(50)
   taxId?: string | null;
 
   @ApiPropertyOptional({ example: 'contacto@clinica.com' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimLowerToNull(value))
   @IsEmail()
   @MaxLength(255)
   email?: string | null;
 
   @ApiPropertyOptional({ example: '+525512345678' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   phone?: string | null;
 
   @ApiPropertyOptional({ example: 'https://cdn.clinica.com/logo.png' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUrl({ require_tld: false })
   @MaxLength(500)
   logoUrl?: string | null;

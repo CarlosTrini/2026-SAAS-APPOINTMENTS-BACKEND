@@ -12,6 +12,10 @@ import {
   MinLength,
 } from 'class-validator';
 import {
+  trimLowerToNull,
+  trimToNull,
+} from '@common/utils/string-transform.util.js';
+import {
   CLIENT_STATUSES,
   type ClientStatus,
 } from '../entities/client.entity.js';
@@ -51,18 +55,14 @@ export class UpdateClientDto {
 
   @ApiPropertyOptional({ example: 'laura.martinez@example.com' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimLowerToNull(value))
   @IsEmail()
   @MaxLength(255)
   email?: string | null;
 
   @ApiPropertyOptional({ example: '+525512345678' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(30)
   whatsapp?: string | null;
@@ -72,6 +72,7 @@ export class UpdateClientDto {
     description: 'Date of birth in YYYY-MM-DD format (must be > 1900-01-01)',
   })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @Matches(YYYY_MM_DD_REGEX, {
     message: 'birthDate debe tener el formato YYYY-MM-DD',
@@ -80,9 +81,7 @@ export class UpdateClientDto {
 
   @ApiPropertyOptional({ example: 'Alérgica a la penicilina' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(2000)
   notes?: string | null;
@@ -94,6 +93,7 @@ export class UpdateClientDto {
 
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsUUID('4')
   idHeadquarter?: string | null;
 

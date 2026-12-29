@@ -1,4 +1,4 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
   IsUrl,
+  IsUUID,
   Length,
   Max,
   MaxLength,
@@ -22,6 +23,12 @@ import { DayScheduleDto } from './day-schedule.dto.js';
 const HEADQUARTER_STATUSES = ['active', 'inactive', 'maintenance'] as const;
 
 export class UpdateHeadquarterDto {
+  @ApiProperty({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
+
   @ApiPropertyOptional({ example: 'Sucursal Roma Norte' })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) =>
@@ -81,9 +88,11 @@ export class UpdateHeadquarterDto {
 
   @ApiPropertyOptional({ example: 'https://cdn.clinica.com/hq-roma.jpg' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed; // front manda vacios si no hay, pero esto necesita una url vália, si es vacio, mejor manda null
+  })
   @IsUrl({ require_tld: false })
   @MaxLength(500)
   imageUrl?: string | null;

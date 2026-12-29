@@ -7,6 +7,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { trimToNull } from '@common/utils/string-transform.util.js';
 import {
   TIME_OFF_TYPES,
   type TimeOffType,
@@ -33,9 +34,7 @@ export class CreateStaffTimeOffDto {
 
   @ApiPropertyOptional({ example: 'Vacaciones anuales' })
   @IsOptional()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @Transform(({ value }: { value: unknown }) => trimToNull(value))
   @IsString()
   @MaxLength(255)
   reason?: string | null;
