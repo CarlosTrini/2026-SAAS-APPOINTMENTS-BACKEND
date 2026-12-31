@@ -50,10 +50,10 @@ import { GetClientTagsService } from '../services/get-client-tags.service.js';
 import { GetClientsPaginatedService } from '../services/get-clients-paginated.service.js';
 import { UpdateClientService } from '../services/update-client.service.js';
 
-@ApiTags('Clients')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, PermissionsGuard)
-@Controller('clients')
+@ApiTags('Clients') // agrupa endpoints de clientes en Swagger
+@ApiBearerAuth() // indica auth Bearer JWT en Swagger
+@UseGuards(JwtAuthGuard, PermissionsGuard) // exige JWT y valida permisos RBAC
+@Controller('clients') // prefijo de ruta /api/v1/clients
 export class ClientsController {
   constructor(
     private readonly getClientTagsService: GetClientTagsService,
@@ -68,23 +68,23 @@ export class ClientsController {
   ) {}
 
   // Ruta GET /clients/tags para listar las etiquetas CRM de la organización (autocompletado).
-  @Get('tags')
-  @RequirePermissions('clients:read')
-  @ApiOperation({ summary: 'List organization CRM tags for autocomplete' })
-  @ApiOkResponse({ type: [TagResponseDto] })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get('tags') // define ruta GET /clients/tags
+  @RequirePermissions('clients:read') // exige permiso RBAC clients:read
+  @ApiOperation({ summary: 'List organization CRM tags for autocomplete' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: [TagResponseDto] }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   findTags(@CurrentUser() user: JwtPayload): Promise<TagResponseDto[]> {
     return this.getClientTagsService.execute(user);
   }
 
   // Ruta GET /clients para listar clientes paginados con etiquetas y estadísticas de v_client_stats.
-  @Get()
-  @RequirePermissions('clients:read')
-  @ApiOperation({ summary: 'List clients with pagination, tags and stats' })
-  @ApiOkResponse({ description: 'Paginated list of clients' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get() // define ruta GET /clients
+  @RequirePermissions('clients:read') // exige permiso RBAC clients:read
+  @ApiOperation({ summary: 'List clients with pagination, tags and stats' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ description: 'Paginated list of clients' }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   findAll(
     @CurrentUser() user: JwtPayload,
     @Query() query: ClientsQueryDto,
@@ -93,13 +93,13 @@ export class ClientsController {
   }
 
   // Ruta GET /clients/:id para obtener el detalle completo de un cliente con sus tags y estadísticas.
-  @Get(':id')
-  @RequirePermissions('clients:read')
-  @ApiOperation({ summary: 'Get client detail with tags and stats' })
-  @ApiOkResponse({ type: ClientResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Client not found' })
+  @Get(':id') // define ruta GET /clients/:id
+  @RequirePermissions('clients:read') // exige permiso RBAC clients:read
+  @ApiOperation({ summary: 'Get client detail with tags and stats' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ClientResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Client not found' }) // documenta error 404 en Swagger
   findOne(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -108,15 +108,15 @@ export class ClientsController {
   }
 
   // Ruta POST /clients para registrar un nuevo cliente y crear/asociar sus etiquetas CRM.
-  @Post()
-  @RequirePermissions('clients:create')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create a client and upsert tags' })
-  @ApiCreatedResponse({ type: ClientResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiConflictResponse({ description: 'Client email already exists' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or birthDate' })
+  @Post() // define ruta POST /clients
+  @RequirePermissions('clients:create') // exige permiso RBAC clients:create
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
+  @ApiOperation({ summary: 'Create a client and upsert tags' }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: ClientResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiConflictResponse({ description: 'Client email already exists' }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or birthDate' }) // documenta error 400 en Swagger
   create(
     @CurrentUser() user: JwtPayload,
     @Body() dto: CreateClientDto,
@@ -125,15 +125,15 @@ export class ClientsController {
   }
 
   // Ruta PATCH /clients/:id para actualizar datos de un cliente y sincronizar sus etiquetas CRM.
-  @Patch(':id')
-  @RequirePermissions('clients:update')
-  @ApiOperation({ summary: 'Update a client and synchronize tags' })
-  @ApiOkResponse({ type: ClientResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Client not found' })
-  @ApiConflictResponse({ description: 'Client email already exists' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or birthDate' })
+  @Patch(':id') // define ruta PATCH /clients/:id
+  @RequirePermissions('clients:update') // exige permiso RBAC clients:update
+  @ApiOperation({ summary: 'Update a client and synchronize tags' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ClientResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Client not found' }) // documenta error 404 en Swagger
+  @ApiConflictResponse({ description: 'Client email already exists' }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or birthDate' }) // documenta error 400 en Swagger
   update(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -143,14 +143,14 @@ export class ClientsController {
   }
 
   // Ruta DELETE /clients/:id para aplicar soft-delete a un cliente de la organización.
-  @Delete(':id')
-  @RequirePermissions('clients:delete')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Soft-delete a client' })
-  @ApiNoContentResponse({ description: 'Client soft-deleted' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Client not found' })
+  @Delete(':id') // define ruta DELETE /clients/:id
+  @RequirePermissions('clients:delete') // exige permiso RBAC clients:delete
+  @HttpCode(HttpStatus.NO_CONTENT) // responde con código HTTP 204 sin cuerpo
+  @ApiOperation({ summary: 'Soft-delete a client' }) // resumen del endpoint en Swagger
+  @ApiNoContentResponse({ description: 'Client soft-deleted' }) // documenta respuesta 204 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Client not found' }) // documenta error 404 en Swagger
   remove(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -159,13 +159,13 @@ export class ClientsController {
   }
 
   // Ruta GET /clients/:id/history para listar el expediente clínico/operativo del cliente con adjuntos.
-  @Get(':id/history')
-  @RequirePermissions('clients:read')
-  @ApiOperation({ summary: 'List clinical/operational history for a client' })
-  @ApiOkResponse({ type: [ClientHistoryResponseDto] })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Client not found' })
+  @Get(':id/history') // define ruta GET /clients/:id/history
+  @RequirePermissions('clients:read') // exige permiso RBAC clients:read
+  @ApiOperation({ summary: 'List clinical/operational history for a client' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: [ClientHistoryResponseDto] }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Client not found' }) // documenta error 404 en Swagger
   findHistory(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -174,17 +174,17 @@ export class ClientsController {
   }
 
   // Ruta POST /clients/:id/history para agregar un registro al expediente del cliente con archivos adjuntos.
-  @Post(':id/history')
-  @RequirePermissions('clients:update')
-  @HttpCode(HttpStatus.CREATED)
+  @Post(':id/history') // define ruta POST /clients/:id/history
+  @RequirePermissions('clients:update') // exige permiso RBAC clients:update
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
   @ApiOperation({
     summary: 'Add a clinical/operational history record with attachments',
-  })
-  @ApiCreatedResponse({ type: ClientHistoryResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Client not found' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or linked resource' })
+  }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: ClientHistoryResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Client not found' }) // documenta error 404 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or linked resource' }) // documenta error 400 en Swagger
   createHistory(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -194,14 +194,14 @@ export class ClientsController {
   }
 
   // Ruta DELETE /clients/:id/history/:historyId para eliminar un registro del expediente y sus adjuntos.
-  @Delete(':id/history/:historyId')
-  @RequirePermissions('clients:update')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete a client history record and its attachments' })
-  @ApiNoContentResponse({ description: 'History record deleted' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Client or history record not found' })
+  @Delete(':id/history/:historyId') // define ruta DELETE /clients/:id/history/:historyId
+  @RequirePermissions('clients:update') // exige permiso RBAC clients:update
+  @HttpCode(HttpStatus.NO_CONTENT) // responde con código HTTP 204 sin cuerpo
+  @ApiOperation({ summary: 'Delete a client history record and its attachments' }) // resumen del endpoint en Swagger
+  @ApiNoContentResponse({ description: 'History record deleted' }) // documenta respuesta 204 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Client or history record not found' }) // documenta error 404 en Swagger
   removeHistory(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,

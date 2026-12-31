@@ -1,5 +1,7 @@
 export const SYSTEM_PERMISSIONS = [
   'dashboard:read',
+  'organization:read',
+  'organization:update',
   'clients:read',
   'clients:create',
   'clients:update',

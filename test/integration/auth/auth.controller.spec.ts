@@ -159,6 +159,124 @@ describe('AuthController & Guards (integration)', () => {
     expect(registerServiceMock.execute).not.toHaveBeenCalled();
   });
 
+  it('POST /api/v1/auth/register accepts distinct org/hq contact fields and transforms empty strings to undefined without 400', async () => {
+    const token = await jwtService.signAsync({
+      sub: 'staff-uuid-1',
+      organizationId: 'org-uuid-1',
+      role: 'owner',
+      email: 'ana.garcia@clinica.com',
+    } satisfies JwtPayload);
+
+    const basePayload = {
+      name: 'Ana',
+      lastName: 'García',
+      email: 'ana.garcia@clinica.com',
+      phone: '+525512345678',
+      password: 'SecurePass123!',
+      organizationName: 'Clínica Dental Sonrisa',
+      countryCode: 'MX',
+      defaultCurrency: 'MXN',
+      defaultTimezone: 'America/Mexico_City',
+      headquarterName: 'Sede Matriz Polanco',
+      headquarterAddress: 'Av. Presidente Masaryk 123',
+      headquarterCity: 'Ciudad de México',
+      headquarterState: 'CDMX',
+      headquarterZipCode: '11560',
+    };
+
+    const mockRegisterResponse = {
+      user: {
+        id: 'staff-uuid-1',
+        idOrganization: 'org-uuid-1',
+        idHeadquarters: ['hq-uuid-1'],
+        name: 'Ana',
+        lastName: 'García',
+        email: 'ana.garcia@clinica.com',
+        phone: '+525512345678',
+        jobPosition: 'Propietario',
+        imageUrl: null,
+        role: 'owner',
+        status: 'active',
+        emailVerified: false,
+        lastSignInAt: '2026-04-20T16:00:00.000Z',
+        permissions: ['organization:read', 'organization:update'],
+        token,
+      },
+      organization: {
+        id: 'org-uuid-1',
+        name: 'Clínica Dental Sonrisa',
+        slug: 'clinica-dental-sonrisa',
+        legalName: null,
+        taxId: null,
+        email: 'contacto@clinica.com',
+        phone: '+525500001111',
+        logoUrl: null,
+        defaultCurrency: 'MXN',
+        defaultTimezone: 'America/Mexico_City',
+        countryCode: 'MX',
+        status: 'trial',
+      },
+      headquarter: {
+        id: 'hq-uuid-1',
+        idOrganization: 'org-uuid-1',
+        name: 'Sede Matriz Polanco',
+        slug: 'sede-matriz-polanco',
+        isMain: true,
+        status: 'active',
+        timezone: 'America/Mexico_City',
+        street: 'Av. Presidente Masaryk 123',
+        city: 'Ciudad de México',
+        state: 'CDMX',
+        zipCode: '11560',
+        countryCode: 'MX',
+      },
+    };
+
+    registerServiceMock.execute.mockResolvedValue(mockRegisterResponse);
+
+    // 1) Distinct values provided
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        ...basePayload,
+        organizationEmail: '  CONTACTO@clinica.com ',
+        organizationPhone: ' +525500001111 ',
+        headquarterEmail: '  POLANCO@clinica.com ',
+        headquarterPhone: ' +525500002222 ',
+      })
+      .expect(201);
+
+    expect(registerServiceMock.execute).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        organizationEmail: 'contacto@clinica.com',
+        organizationPhone: '+525500001111',
+        headquarterEmail: 'polanco@clinica.com',
+        headquarterPhone: '+525500002222',
+      }),
+    );
+
+    // 2) Empty strings transformed to undefined without 400
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        ...basePayload,
+        organizationEmail: '',
+        organizationPhone: '   ',
+        headquarterEmail: '',
+        headquarterPhone: '',
+      })
+      .expect(201);
+
+    expect(registerServiceMock.execute).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        organizationEmail: undefined,
+        organizationPhone: undefined,
+        headquarterEmail: undefined,
+        headquarterPhone: undefined,
+      }),
+    );
+  });
+
   it('POST /api/v1/auth/login returns 200 in camelCase without passwordHash and sets auth_token HttpOnly cookie', async () => {
     const token = await jwtService.signAsync({
       sub: 'staff-uuid-1',

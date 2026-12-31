@@ -39,9 +39,9 @@ import { ResetPasswordService } from '../services/reset-password.service.js';
 import { VerifyEmailService } from '../services/verify-email.service.js';
 import { AUTH_COOKIE_NAME } from '../strategies/jwt.strategy.js';
 
-@ApiTags('Auth')
-@UseGuards(ThrottlerGuard)
-@Controller('auth')
+@ApiTags('Auth') // agrupa endpoints de autenticación en Swagger
+@UseGuards(ThrottlerGuard) // aplica límite de peticiones (rate limit)
+@Controller('auth') // prefijo de ruta /api/v1/auth
 export class AuthController {
   constructor(
     private readonly loginService: LoginService,
@@ -54,12 +54,12 @@ export class AuthController {
   ) {}
 
   // Ruta pública POST /auth/login para autenticar colaborador, emitir JWT y setear la cookie auth_token.
-  @Post('login')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Authenticate staff member and issue JWT' })
-  @ApiOkResponse({ type: AuthLoginResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Invalid credentials or inactive account' })
+  @Post('login') // define ruta POST /auth/login
+  @Public() // permite acceso público sin JWT
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
+  @ApiOperation({ summary: 'Authenticate staff member and issue JWT' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AuthLoginResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Invalid credentials or inactive account' }) // documenta error 401 en Swagger
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -70,14 +70,14 @@ export class AuthController {
   }
 
   // Ruta pública POST /auth/register para crear una organización SaaS, su sede matriz y su propietario (owner).
-  @Post('register')
-  @Public()
-  @HttpCode(HttpStatus.CREATED)
+  @Post('register') // define ruta POST /auth/register
+  @Public() // permite acceso público sin JWT
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
   @ApiOperation({
     summary: 'Register a new SaaS organization, main headquarter, and owner',
-  })
-  @ApiCreatedResponse({ type: AuthRegisterResponseDto })
-  @ApiConflictResponse({ description: 'Email is already registered' })
+  }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: AuthRegisterResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiConflictResponse({ description: 'Email is already registered' }) // documenta error 409 en Swagger
   async register(
     @Body() dto: RegisterOrganizationDto,
     @Res({ passthrough: true }) res: Response,
@@ -88,11 +88,11 @@ export class AuthController {
   }
 
   // Ruta pública POST /auth/forgot-password para generar un token JWT stateless de recuperación de contraseña.
-  @Post('forgot-password')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Request a stateless password reset token' })
-  @ApiOkResponse({ type: AuthMessageResponseDto })
+  @Post('forgot-password') // define ruta POST /auth/forgot-password
+  @Public() // permite acceso público sin JWT
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
+  @ApiOperation({ summary: 'Request a stateless password reset token' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AuthMessageResponseDto }) // documenta respuesta 200 en Swagger
   forgotPassword(
     @Body() dto: ForgotPasswordDto,
   ): Promise<AuthMessageResponseDto> {
@@ -100,12 +100,12 @@ export class AuthController {
   }
 
   // Ruta pública POST /auth/reset-password para restablecer la contraseña usando el token stateless recibido.
-  @Post('reset-password')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reset password using a stateless JWT reset token' })
-  @ApiOkResponse({ type: AuthMessageResponseDto })
-  @ApiBadRequestResponse({ description: 'Invalid or expired reset token' })
+  @Post('reset-password') // define ruta POST /auth/reset-password
+  @Public() // permite acceso público sin JWT
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
+  @ApiOperation({ summary: 'Reset password using a stateless JWT reset token' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AuthMessageResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid or expired reset token' }) // documenta error 400 en Swagger
   resetPassword(
     @Body() dto: ResetPasswordDto,
   ): Promise<AuthMessageResponseDto> {
@@ -113,22 +113,22 @@ export class AuthController {
   }
 
   // Ruta pública POST /auth/verify-email para confirmar el correo del colaborador con un token JWT stateless.
-  @Post('verify-email')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Verify staff email using a stateless JWT token' })
-  @ApiOkResponse({ type: AuthMessageResponseDto })
-  @ApiBadRequestResponse({ description: 'Invalid or expired verification token' })
+  @Post('verify-email') // define ruta POST /auth/verify-email
+  @Public() // permite acceso público sin JWT
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
+  @ApiOperation({ summary: 'Verify staff email using a stateless JWT token' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AuthMessageResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid or expired verification token' }) // documenta error 400 en Swagger
   verifyEmail(@Body() dto: VerifyEmailDto): Promise<AuthMessageResponseDto> {
     return this.verifyEmailService.execute(dto);
   }
 
   // Ruta pública POST /auth/logout para eliminar la cookie HttpOnly auth_token y cerrar la sesión.
-  @Post('logout')
-  @Public()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Clear HttpOnly auth cookie and close session' })
-  @ApiOkResponse({ type: AuthMessageResponseDto })
+  @Post('logout') // define ruta POST /auth/logout
+  @Public() // permite acceso público sin JWT
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
+  @ApiOperation({ summary: 'Clear HttpOnly auth cookie and close session' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AuthMessageResponseDto }) // documenta respuesta 200 en Swagger
   logout(
     @Res({ passthrough: true }) res: Response,
   ): AuthMessageResponseDto {

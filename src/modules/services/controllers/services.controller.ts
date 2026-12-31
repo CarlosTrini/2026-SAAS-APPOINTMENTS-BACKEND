@@ -49,10 +49,10 @@ import { GetServiceMetricsService } from '../services/get-service-metrics.servic
 import { GetServicesPaginatedService } from '../services/get-services-paginated.service.js';
 import { UpdateServiceService } from '../services/update-service.service.js';
 
-@ApiTags('Services')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, PermissionsGuard)
-@Controller('services')
+@ApiTags('Services') // agrupa endpoints de servicios en Swagger
+@ApiBearerAuth() // indica auth Bearer JWT en Swagger
+@UseGuards(JwtAuthGuard, PermissionsGuard) // exige JWT y valida permisos RBAC
+@Controller('services') // prefijo de ruta /api/v1/services
 export class ServicesController {
   constructor(
     private readonly getServiceCategoriesService: GetServiceCategoriesService,
@@ -66,12 +66,12 @@ export class ServicesController {
   ) {}
 
   // Ruta GET /services/categories para listar las categorías de servicios de la organización.
-  @Get('categories')
-  @RequirePermissions('services:read')
-  @ApiOperation({ summary: 'List service categories for the organization' })
-  @ApiOkResponse({ type: [ServiceCategoryResponseDto] })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get('categories') // define ruta GET /services/categories
+  @RequirePermissions('services:read') // exige permiso RBAC services:read
+  @ApiOperation({ summary: 'List service categories for the organization' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: [ServiceCategoryResponseDto] }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   findCategories(
     @CurrentUser() user: JwtPayload,
   ): Promise<ServiceCategoryResponseDto[]> {
@@ -79,14 +79,14 @@ export class ServicesController {
   }
 
   // Ruta POST /services/categories para crear una nueva categoría única dentro de la organización.
-  @Post('categories')
-  @RequirePermissions('services:create')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create a service category for the organization' })
-  @ApiCreatedResponse({ type: ServiceCategoryResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiConflictResponse({ description: 'Category name already exists' })
+  @Post('categories') // define ruta POST /services/categories
+  @RequirePermissions('services:create') // exige permiso RBAC services:create
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
+  @ApiOperation({ summary: 'Create a service category for the organization' }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: ServiceCategoryResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiConflictResponse({ description: 'Category name already exists' }) // documenta error 409 en Swagger
   createCategory(
     @CurrentUser() user: JwtPayload,
     @Body() dto: CreateServiceCategoryDto,
@@ -95,12 +95,12 @@ export class ServicesController {
   }
 
   // Ruta GET /services/metrics para obtener métricas agregadas del catálogo de servicios.
-  @Get('metrics')
-  @RequirePermissions('services:read')
-  @ApiOperation({ summary: 'Get service catalog metrics for the organization' })
-  @ApiOkResponse({ type: ServiceMetricsResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get('metrics') // define ruta GET /services/metrics
+  @RequirePermissions('services:read') // exige permiso RBAC services:read
+  @ApiOperation({ summary: 'Get service catalog metrics for the organization' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ServiceMetricsResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   getMetrics(
     @CurrentUser() user: JwtPayload,
   ): Promise<ServiceMetricsResponseDto> {
@@ -108,12 +108,12 @@ export class ServicesController {
   }
 
   // Ruta GET /services para listar servicios paginados con filtros de sede, categoría y disponibilidad.
-  @Get()
-  @RequirePermissions('services:read')
-  @ApiOperation({ summary: 'List services with pagination and filters' })
-  @ApiOkResponse({ description: 'Paginated service list' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get() // define ruta GET /services
+  @RequirePermissions('services:read') // exige permiso RBAC services:read
+  @ApiOperation({ summary: 'List services with pagination and filters' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ description: 'Paginated service list' }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   findAll(
     @CurrentUser() user: JwtPayload,
     @Query() query: ServicesQueryDto,
@@ -122,13 +122,13 @@ export class ServicesController {
   }
 
   // Ruta GET /services/:id para consultar el detalle de un servicio con precios por sede y especialistas.
-  @Get(':id')
-  @RequirePermissions('services:read')
-  @ApiOperation({ summary: 'Get service details' })
-  @ApiOkResponse({ type: ServiceResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Service not found' })
+  @Get(':id') // define ruta GET /services/:id
+  @RequirePermissions('services:read') // exige permiso RBAC services:read
+  @ApiOperation({ summary: 'Get service details' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ServiceResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Service not found' }) // documenta error 404 en Swagger
   findOne(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -137,17 +137,17 @@ export class ServicesController {
   }
 
   // Ruta POST /services para crear un servicio con asignación a sedes, priceOverrides y staff.
-  @Post()
-  @RequirePermissions('services:create')
-  @HttpCode(HttpStatus.CREATED)
+  @Post() // define ruta POST /services
+  @RequirePermissions('services:create') // exige permiso RBAC services:create
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
   @ApiOperation({
     summary: 'Create a service with headquarter price overrides and staff',
-  })
-  @ApiCreatedResponse({ type: ServiceResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiConflictResponse({ description: 'Service name already exists' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or relations' })
+  }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: ServiceResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiConflictResponse({ description: 'Service name already exists' }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or relations' }) // documenta error 400 en Swagger
   create(
     @CurrentUser() user: JwtPayload,
     @Body() dto: CreateServiceDto,
@@ -156,17 +156,17 @@ export class ServicesController {
   }
 
   // Ruta PATCH /services/:id para actualizar un servicio, sus precios por sede y sus especialistas.
-  @Patch(':id')
-  @RequirePermissions('services:update')
+  @Patch(':id') // define ruta PATCH /services/:id
+  @RequirePermissions('services:update') // exige permiso RBAC services:update
   @ApiOperation({
     summary: 'Update a service, headquarter price overrides and staff',
-  })
-  @ApiOkResponse({ type: ServiceResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Service not found' })
-  @ApiConflictResponse({ description: 'Service name already exists' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or relations' })
+  }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ServiceResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Service not found' }) // documenta error 404 en Swagger
+  @ApiConflictResponse({ description: 'Service name already exists' }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or relations' }) // documenta error 400 en Swagger
   update(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -176,14 +176,14 @@ export class ServicesController {
   }
 
   // Ruta DELETE /services/:id para aplicar soft-delete a un servicio del catálogo.
-  @Delete(':id')
-  @RequirePermissions('services:delete')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Soft-delete a service' })
-  @ApiNoContentResponse({ description: 'Service soft-deleted' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Service not found' })
+  @Delete(':id') // define ruta DELETE /services/:id
+  @RequirePermissions('services:delete') // exige permiso RBAC services:delete
+  @HttpCode(HttpStatus.NO_CONTENT) // responde con código HTTP 204 sin cuerpo
+  @ApiOperation({ summary: 'Soft-delete a service' }) // resumen del endpoint en Swagger
+  @ApiNoContentResponse({ description: 'Service soft-deleted' }) // documenta respuesta 204 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Service not found' }) // documenta error 404 en Swagger
   remove(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,

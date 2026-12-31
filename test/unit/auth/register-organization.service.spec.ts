@@ -135,22 +135,26 @@ describe('RegisterOrganizationService (unit)', () => {
 
     expect(dataSource.transaction).toHaveBeenCalledTimes(1);
 
-    // Organization created with trial status
+    // Organization created with trial status and fallback email/phone from owner
     expect(orgRepo.create).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'Clínica Dental Sonrisa',
         slug: 'clinica-dental-sonrisa',
+        email: 'ana.garcia@clinica.com',
+        phone: '+525512345678',
         status: 'trial',
         countryCode: 'MX',
         defaultCurrency: 'MXN',
       }),
     );
 
-    // Main headquarter created
+    // Main headquarter created with fallback email/phone from owner
     expect(hqRepo.create).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: 'org-uuid-1',
         name: 'Sede Matriz Polanco',
+        email: 'ana.garcia@clinica.com',
+        phone: '+525512345678',
         isMain: true,
         status: 'active',
       }),
@@ -229,6 +233,112 @@ describe('RegisterOrganizationService (unit)', () => {
     expect('passwordHash' in result.user).toBe(false);
     expect(result.organization.status).toBe('trial');
     expect(result.headquarter.isMain).toBe(true);
+  });
+
+  it('uses distinct organizationEmail/Phone and headquarterEmail/Phone while keeping owner email/phone on staff', async () => {
+    const orgRepo = {
+      create: vi.fn((data: Record<string, unknown>) => ({
+        legalName: null,
+        taxId: null,
+        logoUrl: null,
+        ...data,
+      })),
+      save: vi.fn((entity: Record<string, unknown>) =>
+        Promise.resolve({ id: 'org-uuid-2', ...entity }),
+      ),
+    };
+    const hqRepo = {
+      create: vi.fn((data: Record<string, unknown>) => ({ ...data })),
+      save: vi.fn((entity: Record<string, unknown>) =>
+        Promise.resolve({ id: 'hq-uuid-2', ...entity }),
+      ),
+    };
+    const hqHoursRepo = {
+      create: vi.fn((data: Record<string, unknown>) => ({ ...data })),
+      save: vi.fn((entities: unknown[]) => Promise.resolve(entities)),
+    };
+    const staffRepo = {
+      create: vi.fn((data: Record<string, unknown>) => ({
+        imageUrl: null,
+        ...data,
+      })),
+      save: vi.fn((entity: Record<string, unknown>) =>
+        Promise.resolve({ id: 'staff-uuid-2', ...entity }),
+      ),
+    };
+    const staffHqRepo = {
+      create: vi.fn((data: Record<string, unknown>) => ({ ...data })),
+      save: vi.fn((entity: Record<string, unknown>) => Promise.resolve(entity)),
+    };
+    const staffHoursRepo = {
+      create: vi.fn((data: Record<string, unknown>) => ({ ...data })),
+      save: vi.fn((entities: unknown[]) => Promise.resolve(entities)),
+    };
+
+    const repoMap = new Map<unknown, unknown>([
+      [OrganizationEntity, orgRepo],
+      [HeadquarterEntity, hqRepo],
+      [HeadquarterBusinessHourEntity, hqHoursRepo],
+      [StaffEntity, staffRepo],
+      [StaffHeadquarterEntity, staffHqRepo],
+      [StaffWorkingHourEntity, staffHoursRepo],
+    ]);
+
+    const mockManager = {
+      getRepository: vi.fn((entity: unknown) => repoMap.get(entity)),
+    } as unknown as EntityManager;
+
+    dataSource.transaction.mockImplementation(
+      (callback: (manager: EntityManager) => Promise<unknown>) =>
+        callback(mockManager),
+    );
+
+    authStaffRepository.existsActiveByEmail.mockResolvedValue(false);
+    authStaffRepository.findSystemRoleByCode.mockResolvedValue({
+      id: 'role-owner-id',
+      code: 'owner',
+    });
+    authStaffRepository.existsOrganizationBySlug.mockResolvedValue(false);
+    authStaffRepository.findEffectivePermissions.mockResolvedValue([
+      'organization:read',
+      'organization:update',
+    ]);
+
+    const dtoWithDistinctContacts: RegisterOrganizationDto = Object.assign(
+      {},
+      baseDto,
+      {
+        organizationEmail: 'contacto@clinica.com',
+        organizationPhone: '+525500001111',
+        headquarterEmail: 'polanco@clinica.com',
+        headquarterPhone: '+525500002222',
+      },
+    );
+
+    const result = await service.execute(dtoWithDistinctContacts);
+
+    expect(orgRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'contacto@clinica.com',
+        phone: '+525500001111',
+      }),
+    );
+    expect(hqRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'polanco@clinica.com',
+        phone: '+525500002222',
+      }),
+    );
+    expect(staffRepo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'ana.garcia@clinica.com',
+        phone: '+525512345678',
+      }),
+    );
+    expect(result.organization.email).toBe('contacto@clinica.com');
+    expect(result.organization.phone).toBe('+525500001111');
+    expect(result.user.email).toBe('ana.garcia@clinica.com');
+    expect(result.user.phone).toBe('+525512345678');
   });
 
   it('throws ConflictException (409) when email is already registered', async () => {

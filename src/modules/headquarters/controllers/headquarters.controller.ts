@@ -45,10 +45,10 @@ import { GetHeadquarterClosuresService } from '../services/get-headquarter-closu
 import { GetHeadquartersService } from '../services/get-headquarters.service.js';
 import { UpdateHeadquarterService } from '../services/update-headquarter.service.js';
 
-@ApiTags('Headquarters')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, PermissionsGuard)
-@Controller('headquarters')
+@ApiTags('Headquarters') // agrupa endpoints de sedes en Swagger
+@ApiBearerAuth() // indica auth Bearer JWT en Swagger
+@UseGuards(JwtAuthGuard, PermissionsGuard) // exige JWT y valida permisos RBAC
+@Controller('headquarters') // prefijo de ruta /api/v1/headquarters
 export class HeadquartersController {
   constructor(
     private readonly getHeadquartersService: GetHeadquartersService,
@@ -62,12 +62,12 @@ export class HeadquartersController {
   ) { }
 
   // Ruta GET /headquarters para listar sedes paginadas de la organización (restringido a sedes asignadas si no es admin).
-  @Get()
-  @RequirePermissions('headquarters:read')
-  @ApiOperation({ summary: 'List headquarters for the current organization' })
-  @ApiOkResponse({ description: 'Paginated list of headquarters' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get() // define ruta GET /headquarters
+  @RequirePermissions('headquarters:read') // exige permiso RBAC headquarters:read
+  @ApiOperation({ summary: 'List headquarters for the current organization' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ description: 'Paginated list of headquarters' }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   findAll(
     @CurrentUser() user: JwtPayload,
     @Query() query: HeadquartersQueryDto,
@@ -76,13 +76,13 @@ export class HeadquartersController {
   }
 
   // Ruta GET /headquarters/:id para obtener el detalle y horarios semanales de una sede (requiere headquarters:read).
-  @Get(':id')
-  @RequirePermissions('headquarters:read')
-  @ApiOperation({ summary: 'Get headquarter details with weekly schedules' })
-  @ApiOkResponse({ type: HeadquarterResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Headquarter not found' })
+  @Get(':id') // define ruta GET /headquarters/:id
+  @RequirePermissions('headquarters:read') // exige permiso RBAC headquarters:read
+  @ApiOperation({ summary: 'Get headquarter details with weekly schedules' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: HeadquarterResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Headquarter not found' }) // documenta error 404 en Swagger
   findOne(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -91,14 +91,14 @@ export class HeadquartersController {
   }
 
   // Ruta POST /headquarters para crear una nueva sede con horarios de atención (requiere headquarters:create).
-  @Post()
-  @RequirePermissions('headquarters:create')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create a new headquarter with business hours' })
-  @ApiCreatedResponse({ type: HeadquarterResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or schedule range' })
+  @Post() // define ruta POST /headquarters
+  @RequirePermissions('headquarters:create') // exige permiso RBAC headquarters:create
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
+  @ApiOperation({ summary: 'Create a new headquarter with business hours' }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: HeadquarterResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or schedule range' }) // documenta error 400 en Swagger
   create(
     @CurrentUser() user: JwtPayload,
     @Body() dto: CreateHeadquarterDto,
@@ -107,14 +107,14 @@ export class HeadquartersController {
   }
 
   // Ruta PATCH /headquarters/:id para actualizar datos y horarios de una sede (requiere headquarters:update).
-  @Patch(':id')
-  @RequirePermissions('headquarters:update')
-  @ApiOperation({ summary: 'Update a headquarter and its weekly schedules' })
-  @ApiOkResponse({ type: HeadquarterResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Headquarter not found' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or schedule range' })
+  @Patch(':id') // define ruta PATCH /headquarters/:id
+  @RequirePermissions('headquarters:update') // exige permiso RBAC headquarters:update
+  @ApiOperation({ summary: 'Update a headquarter and its weekly schedules' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: HeadquarterResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Headquarter not found' }) // documenta error 404 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or schedule range' }) // documenta error 400 en Swagger
   update(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -124,17 +124,17 @@ export class HeadquartersController {
   }
 
   // Ruta DELETE /headquarters/:id para aplicar soft-delete a una sede (impide borrar la única sede activa).
-  @Delete(':id')
-  @RequirePermissions('headquarters:delete')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Soft-delete a headquarter' })
-  @ApiNoContentResponse({ description: 'Headquarter soft-deleted' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Headquarter not found' })
+  @Delete(':id') // define ruta DELETE /headquarters/:id
+  @RequirePermissions('headquarters:delete') // exige permiso RBAC headquarters:delete
+  @HttpCode(HttpStatus.NO_CONTENT) // responde con código HTTP 204 sin cuerpo
+  @ApiOperation({ summary: 'Soft-delete a headquarter' }) // resumen del endpoint en Swagger
+  @ApiNoContentResponse({ description: 'Headquarter soft-deleted' }) // documenta respuesta 204 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Headquarter not found' }) // documenta error 404 en Swagger
   @ApiBadRequestResponse({
     description: 'Cannot delete the only active headquarter',
-  })
+  }) // documenta error 400 en Swagger
   remove(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -143,13 +143,13 @@ export class HeadquartersController {
   }
 
   // Ruta GET /headquarters/:id/closures para listar los cierres excepcionales de una sede. id = id de la sede
-  @Get(':id/closures')
-  @RequirePermissions('headquarters:read')
-  @ApiOperation({ summary: 'List exceptional closures for a headquarter' })
-  @ApiOkResponse({ type: [HeadquarterClosureResponseDto] })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Headquarter not found' })
+  @Get(':id/closures') // define ruta GET /headquarters/:id/closures
+  @RequirePermissions('headquarters:read') // exige permiso RBAC headquarters:read
+  @ApiOperation({ summary: 'List exceptional closures for a headquarter' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: [HeadquarterClosureResponseDto] }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Headquarter not found' }) // documenta error 404 en Swagger
   findClosures(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -158,15 +158,15 @@ export class HeadquartersController {
   }
 
   // Ruta POST /headquarters/:id/closures para registrar un cierre excepcional en una sede (requiere headquarters:update). id=id de sede
-  @Post(':id/closures')
-  @RequirePermissions('headquarters:update')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create an exceptional closure for a headquarter' })
-  @ApiCreatedResponse({ type: HeadquarterClosureResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Headquarter not found' })
-  @ApiBadRequestResponse({ description: 'endsAt must be greater than startsAt' })
+  @Post(':id/closures') // define ruta POST /headquarters/:id/closures
+  @RequirePermissions('headquarters:update') // exige permiso RBAC headquarters:update
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
+  @ApiOperation({ summary: 'Create an exceptional closure for a headquarter' }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: HeadquarterClosureResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Headquarter not found' }) // documenta error 404 en Swagger
+  @ApiBadRequestResponse({ description: 'endsAt must be greater than startsAt' }) // documenta error 400 en Swagger
   createClosure(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -176,14 +176,14 @@ export class HeadquartersController {
   }
 
   // Ruta DELETE /headquarters/:id/closures/:closureId para eliminar un cierre excepcional de una sede. id= id de sede
-  @Delete(':id/closures/:closureId')
-  @RequirePermissions('headquarters:update')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete an exceptional closure for a headquarter' })
-  @ApiNoContentResponse({ description: 'Closure deleted' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Headquarter or closure not found' })
+  @Delete(':id/closures/:closureId') // define ruta DELETE /headquarters/:id/closures/:closureId
+  @RequirePermissions('headquarters:update') // exige permiso RBAC headquarters:update
+  @HttpCode(HttpStatus.NO_CONTENT) // responde con código HTTP 204 sin cuerpo
+  @ApiOperation({ summary: 'Delete an exceptional closure for a headquarter' }) // resumen del endpoint en Swagger
+  @ApiNoContentResponse({ description: 'Closure deleted' }) // documenta respuesta 204 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Headquarter or closure not found' }) // documenta error 404 en Swagger
   removeClosure(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,

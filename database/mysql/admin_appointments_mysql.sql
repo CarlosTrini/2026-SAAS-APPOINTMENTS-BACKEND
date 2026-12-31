@@ -1301,6 +1301,8 @@ GROUP BY
 
 INSERT IGNORE INTO permissions (module, action, description) VALUES
     ('dashboard',    'read',   'Ver dashboard y métricas generales'),
+    ('organization', 'read',   'Ver datos de la organización'),
+    ('organization', 'update', 'Editar datos de la organización'),
     ('clients',      'read',   'Ver clientes y expedientes'),
     ('clients',      'create', 'Registrar nuevos clientes'),
     ('clients',      'update', 'Editar clientes y agregar registros al expediente'),
@@ -1328,12 +1330,21 @@ INSERT IGNORE INTO roles (id, organization_id, is_system, code, name, descriptio
     ('00000000-0000-4000-8000-000000000002', NULL, 1, 'employee',      'Colaborador',   'Gestión operativa de citas, clientes y consulta de sedes'),
     ('00000000-0000-4000-8000-000000000003', NULL, 1, 'receptionist',  'Recepcionista', 'Gestión ágil de agenda, recepción de clientes y consulta de sedes');
 
--- Permisos de owner y administrator: todos los permisos del catálogo por defecto
+-- Permisos de owner: todos los permisos del catálogo por defecto (incluye organization:read y organization:update)
 INSERT IGNORE INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id
 FROM roles r
 CROSS JOIN permissions p
-WHERE r.is_system = 1 AND r.code IN ('owner', 'administrator');
+WHERE r.is_system = 1 AND r.code = 'owner';
+
+-- Permisos de administrator: todos excepto los exclusivos de organización (organization:read / organization:update)
+INSERT IGNORE INTO role_permissions (role_id, permission_id)
+SELECT r.id, p.id
+FROM roles r
+CROSS JOIN permissions p
+WHERE r.is_system = 1
+  AND r.code = 'administrator'
+  AND p.code NOT IN ('organization:read', 'organization:update');
 
 -- Permisos de employee y receptionist (espejo de PERMISSIONS_EMPLOYEE / PERMISSIONS_RECEPTIONIST)
 INSERT IGNORE INTO role_permissions (role_id, permission_id)

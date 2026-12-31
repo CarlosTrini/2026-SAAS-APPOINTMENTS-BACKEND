@@ -50,10 +50,10 @@ import { RecordAppointmentPaymentService } from '../services/record-appointment-
 import { UpdateAppointmentStatusService } from '../services/update-appointment-status.service.js';
 import { UpdateAppointmentService } from '../services/update-appointment.service.js';
 
-@ApiTags('Appointments')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard, PermissionsGuard)
-@Controller('appointments')
+@ApiTags('Appointments') // agrupa endpoints de citas en Swagger
+@ApiBearerAuth() // indica auth Bearer JWT en Swagger
+@UseGuards(JwtAuthGuard, PermissionsGuard) // exige JWT y valida permisos RBAC
+@Controller('appointments') // prefijo de ruta /api/v1/appointments
 export class AppointmentsController {
   constructor(
     private readonly getAppointmentsService: GetAppointmentsService,
@@ -67,13 +67,13 @@ export class AppointmentsController {
   ) {}
 
   // Ruta GET /appointments/metrics para obtener métricas de citas e ingresos filtrables por sede.
-  @Get('metrics')
-  @RequirePermissions('appointments:read')
-  @ApiOperation({ summary: 'Get appointment metrics for the organization' })
-  @ApiQuery({ name: 'idHeadquarter', required: false, type: String })
-  @ApiOkResponse({ type: AppointmentMetricsResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get('metrics') // define ruta GET /appointments/metrics
+  @RequirePermissions('appointments:read') // exige permiso RBAC appointments:read
+  @ApiOperation({ summary: 'Get appointment metrics for the organization' }) // resumen del endpoint en Swagger
+  @ApiQuery({ name: 'idHeadquarter', required: false, type: String }) // documenta query opcional idHeadquarter en Swagger
+  @ApiOkResponse({ type: AppointmentMetricsResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   getMetrics(
     @CurrentUser() user: JwtPayload,
     @Query('idHeadquarter', new ParseUUIDPipe({ optional: true }))
@@ -83,12 +83,12 @@ export class AppointmentsController {
   }
 
   // Ruta GET /appointments para listar citas paginadas/calendario con totales derivados de v_appointment_summaries.
-  @Get()
-  @RequirePermissions('appointments:read')
-  @ApiOperation({ summary: 'List appointments with pagination and filters' })
-  @ApiOkResponse({ description: 'Paginated enriched appointments' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Get() // define ruta GET /appointments
+  @RequirePermissions('appointments:read') // exige permiso RBAC appointments:read
+  @ApiOperation({ summary: 'List appointments with pagination and filters' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ description: 'Paginated enriched appointments' }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   findAll(
     @CurrentUser() user: JwtPayload,
     @Query() query: AppointmentsQueryDto,
@@ -97,13 +97,13 @@ export class AppointmentsController {
   }
 
   // Ruta GET /appointments/:id para obtener el detalle enriquecido de una cita con servicios y pagos.
-  @Get(':id')
-  @RequirePermissions('appointments:read')
-  @ApiOperation({ summary: 'Get enriched appointment details' })
-  @ApiOkResponse({ type: AppointmentEnrichedResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Appointment not found' })
+  @Get(':id') // define ruta GET /appointments/:id
+  @RequirePermissions('appointments:read') // exige permiso RBAC appointments:read
+  @ApiOperation({ summary: 'Get enriched appointment details' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AppointmentEnrichedResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Appointment not found' }) // documenta error 404 en Swagger
   findOne(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -112,17 +112,17 @@ export class AppointmentsController {
   }
 
   // Ruta POST /appointments para agendar una cita multi-servicio validando disponibilidad y precios por sede.
-  @Post()
-  @RequirePermissions('appointments:create')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Create a multi-service appointment with availability checks' })
-  @ApiCreatedResponse({ type: AppointmentEnrichedResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
+  @Post() // define ruta POST /appointments
+  @RequirePermissions('appointments:create') // exige permiso RBAC appointments:create
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
+  @ApiOperation({ summary: 'Create a multi-service appointment with availability checks' }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: AppointmentEnrichedResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
   @ApiConflictResponse({
     description: 'Headquarter closure, staff time off, or overlapping appointment',
-  })
-  @ApiBadRequestResponse({ description: 'Invalid payload or time range' })
+  }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or time range' }) // documenta error 400 en Swagger
   create(
     @CurrentUser() user: JwtPayload,
     @Body() dto: CreateAppointmentDto,
@@ -131,15 +131,15 @@ export class AppointmentsController {
   }
 
   // Ruta PATCH /appointments/:id para reagendar o modificar staff, notas y servicios de una cita.
-  @Patch(':id')
-  @RequirePermissions('appointments:update')
-  @ApiOperation({ summary: 'Update appointment schedule, staff, notes or service items' })
-  @ApiOkResponse({ type: AppointmentEnrichedResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Appointment not found' })
-  @ApiConflictResponse({ description: 'Availability conflict' })
-  @ApiBadRequestResponse({ description: 'Invalid payload or time range' })
+  @Patch(':id') // define ruta PATCH /appointments/:id
+  @RequirePermissions('appointments:update') // exige permiso RBAC appointments:update
+  @ApiOperation({ summary: 'Update appointment schedule, staff, notes or service items' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AppointmentEnrichedResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Appointment not found' }) // documenta error 404 en Swagger
+  @ApiConflictResponse({ description: 'Availability conflict' }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload or time range' }) // documenta error 400 en Swagger
   update(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -149,13 +149,13 @@ export class AppointmentsController {
   }
 
   // Ruta PATCH /appointments/:id/status para cambiar el estado operativo de una cita (confirmada, cancelada, etc.).
-  @Patch(':id/status')
-  @RequirePermissions('appointments:update')
-  @ApiOperation({ summary: 'Update appointment operational status' })
-  @ApiOkResponse({ type: AppointmentEnrichedResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Appointment not found' })
+  @Patch(':id/status') // define ruta PATCH /appointments/:id/status
+  @RequirePermissions('appointments:update') // exige permiso RBAC appointments:update
+  @ApiOperation({ summary: 'Update appointment operational status' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: AppointmentEnrichedResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Appointment not found' }) // documenta error 404 en Swagger
   updateStatus(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -165,17 +165,17 @@ export class AppointmentsController {
   }
 
   // Ruta DELETE /appointments/:id para eliminar una cita sin pagos registrados (si tiene pagos exige cancelar).
-  @Delete(':id')
-  @RequirePermissions('appointments:delete')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete an appointment without recorded payments' })
-  @ApiNoContentResponse({ description: 'Appointment deleted' })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Appointment not found' })
+  @Delete(':id') // define ruta DELETE /appointments/:id
+  @RequirePermissions('appointments:delete') // exige permiso RBAC appointments:delete
+  @HttpCode(HttpStatus.NO_CONTENT) // responde con código HTTP 204 sin cuerpo
+  @ApiOperation({ summary: 'Delete an appointment without recorded payments' }) // resumen del endpoint en Swagger
+  @ApiNoContentResponse({ description: 'Appointment deleted' }) // documenta respuesta 204 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Appointment not found' }) // documenta error 404 en Swagger
   @ApiBadRequestResponse({
     description: 'Appointment has recorded payments; cancel instead',
-  })
+  }) // documenta error 400 en Swagger
   remove(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,
@@ -184,17 +184,17 @@ export class AppointmentsController {
   }
 
   // Ruta POST /appointments/:id/payments para registrar un cobro o reembolso y recalcular el estado de pago.
-  @Post(':id/payments')
-  @RequirePermissions('appointments:update')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Record a payment or refund for an appointment' })
-  @ApiCreatedResponse({ type: AppointmentEnrichedResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiForbiddenResponse({ description: 'Insufficient permissions' })
-  @ApiNotFoundResponse({ description: 'Appointment not found' })
+  @Post(':id/payments') // define ruta POST /appointments/:id/payments
+  @RequirePermissions('appointments:update') // exige permiso RBAC appointments:update
+  @HttpCode(HttpStatus.CREATED) // responde con código HTTP 201
+  @ApiOperation({ summary: 'Record a payment or refund for an appointment' }) // resumen del endpoint en Swagger
+  @ApiCreatedResponse({ type: AppointmentEnrichedResponseDto }) // documenta respuesta 201 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiForbiddenResponse({ description: 'Insufficient permissions' }) // documenta error 403 en Swagger
+  @ApiNotFoundResponse({ description: 'Appointment not found' }) // documenta error 404 en Swagger
   @ApiBadRequestResponse({
     description: 'Invalid amount or refund exceeds net paid amount',
-  })
+  }) // documenta error 400 en Swagger
   recordPayment(
     @CurrentUser() user: JwtPayload,
     @Param('id', ParseUUIDPipe) id: string,

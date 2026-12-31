@@ -60,6 +60,35 @@ export class RegisterOrganizationDto {
   @MaxLength(120)
   organizationName: string;
 
+  @ApiPropertyOptional({
+    example: 'contacto@clinica.com',
+    description: 'Optional organization email; falls back to owner email',
+  })
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed.toLowerCase();
+  })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(255)
+  organizationEmail?: string;
+
+  @ApiPropertyOptional({
+    example: '+525512345679',
+    description: 'Optional organization phone; falls back to owner phone',
+  })
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed;
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(7)
+  @MaxLength(30)
+  organizationPhone?: string;
+
   @ApiProperty({ example: 'MX', description: 'ISO-3166-1 alpha-2 country code' })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim().toUpperCase() : value,
@@ -130,4 +159,33 @@ export class RegisterOrganizationDto {
   @MinLength(3)
   @MaxLength(20)
   headquarterZipCode?: string;
+
+  @ApiPropertyOptional({
+    example: 'polanco@clinica.com',
+    description: 'Optional main headquarter email; falls back to owner email',
+  })
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed.toLowerCase();
+  })
+  @IsOptional()
+  @IsEmail()
+  @MaxLength(255)
+  headquarterEmail?: string;
+
+  @ApiPropertyOptional({
+    example: '+525512345680',
+    description: 'Optional main headquarter phone; falls back to owner phone',
+  })
+  @Transform(({ value }: { value: unknown }) => {
+    if (typeof value !== 'string') return value;
+    const trimmed = value.trim();
+    return trimmed === '' ? undefined : trimmed;
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(7)
+  @MaxLength(30)
+  headquarterPhone?: string;
 }

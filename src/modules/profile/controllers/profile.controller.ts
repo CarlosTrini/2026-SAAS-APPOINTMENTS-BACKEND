@@ -40,10 +40,10 @@ import {
 } from '../services/update-my-avatar.service.js';
 import { UpdateMyProfileService } from '../services/update-my-profile.service.js';
 
-@ApiTags('Profile')
-@ApiBearerAuth()
-@UseGuards(JwtAuthGuard)
-@Controller('profile')
+@ApiTags('Profile') // agrupa endpoints de perfil en Swagger
+@ApiBearerAuth() // indica auth Bearer JWT en Swagger
+@UseGuards(JwtAuthGuard) // exige JWT válido en todas las rutas
+@Controller('profile') // prefijo de ruta /api/v1/profile
 export class ProfileController {
   constructor(
     private readonly getMyProfileService: GetMyProfileService,
@@ -53,24 +53,24 @@ export class ProfileController {
   ) {}
 
   // Ruta GET /profile/me para consultar el perfil completo del colaborador autenticado.
-  @Get('me')
-  @ApiOperation({ summary: 'Get the authenticated staff member profile' })
-  @ApiOkResponse({ type: ProfileResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiNotFoundResponse({ description: 'Profile not found' })
+  @Get('me') // define ruta GET /profile/me
+  @ApiOperation({ summary: 'Get the authenticated staff member profile' }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ProfileResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiNotFoundResponse({ description: 'Profile not found' }) // documenta error 404 en Swagger
   getMe(@CurrentUser() user: JwtPayload): Promise<ProfileResponseDto> {
     return this.getMyProfileService.execute(user);
   }
 
   // Ruta PATCH /profile/me para editar únicamente campos personales propios del usuario autenticado.
-  @Patch('me')
+  @Patch('me') // define ruta PATCH /profile/me
   @ApiOperation({
     summary: 'Update editable personal fields of the authenticated profile',
-  })
-  @ApiOkResponse({ type: ProfileResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiConflictResponse({ description: 'Email is already registered' })
-  @ApiBadRequestResponse({ description: 'Invalid payload' })
+  }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ProfileResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiConflictResponse({ description: 'Email is already registered' }) // documenta error 409 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid payload' }) // documenta error 400 en Swagger
   updateMe(
     @CurrentUser() user: JwtPayload,
     @Body() dto: UpdateProfileDto,
@@ -79,14 +79,14 @@ export class ProfileController {
   }
 
   // Ruta POST /profile/me/verify-email para solicitar un token JWT stateless de verificación de correo.
-  @Post('me/verify-email')
-  @HttpCode(HttpStatus.OK)
+  @Post('me/verify-email') // define ruta POST /profile/me/verify-email
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
   @ApiOperation({
     summary: 'Request a stateless email verification token for own email',
-  })
-  @ApiOkResponse({ type: VerifyEmailRequestResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiNotFoundResponse({ description: 'Profile not found' })
+  }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: VerifyEmailRequestResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiNotFoundResponse({ description: 'Profile not found' }) // documenta error 404 en Swagger
   requestEmailVerification(
     @CurrentUser() user: JwtPayload,
   ): Promise<VerifyEmailRequestResponseDto> {
@@ -94,20 +94,20 @@ export class ProfileController {
   }
 
   // Ruta POST /profile/me/avatar para actualizar el avatar del usuario por archivo multipart (<=2MB) o URL.
-  @Post('me/avatar')
-  @HttpCode(HttpStatus.OK)
+  @Post('me/avatar') // define ruta POST /profile/me/avatar
+  @HttpCode(HttpStatus.OK) // responde con código HTTP 200
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: MAX_AVATAR_FILE_SIZE_BYTES },
     }),
-  )
-  @ApiConsumes('multipart/form-data', 'application/json')
+  ) // lee archivo multipart 'file' (máx. 2 MB)
+  @ApiConsumes('multipart/form-data', 'application/json') // tipos de contenido aceptados en Swagger
   @ApiOperation({
     summary: 'Update avatar via multipart upload (JPEG/PNG/WebP <= 2MB) or URL',
-  })
-  @ApiOkResponse({ type: ProfileResponseDto })
-  @ApiUnauthorizedResponse({ description: 'Authentication required' })
-  @ApiBadRequestResponse({ description: 'Invalid avatar file or URL' })
+  }) // resumen del endpoint en Swagger
+  @ApiOkResponse({ type: ProfileResponseDto }) // documenta respuesta 200 en Swagger
+  @ApiUnauthorizedResponse({ description: 'Authentication required' }) // documenta error 401 en Swagger
+  @ApiBadRequestResponse({ description: 'Invalid avatar file or URL' }) // documenta error 400 en Swagger
   updateAvatar(
     @CurrentUser() user: JwtPayload,
     @UploadedFile() file?: UploadedAvatarFile,

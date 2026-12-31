@@ -14,12 +14,14 @@ import { OrganizationsModule } from '@modules/organizations/organizations.module
 import { ProfileModule } from '@modules/profile/profile.module.js';
 import { ServicesModule } from '@modules/services/services.module.js';
 import { StaffModule } from '@modules/staff/staff.module.js';
+import { ImagesModule } from '@modules/s3Services/s3services.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       validate: validateEnv,
+      envFilePath: '.env'
     }),
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
@@ -40,6 +42,7 @@ import { StaffModule } from '@modules/staff/staff.module.js';
     OrganizationsModule,
     HeadquartersModule,
     StaffModule,
+    ImagesModule,
     ProfileModule,
     ServicesModule,
     ClientsModule,
@@ -47,4 +50,4 @@ import { StaffModule } from '@modules/staff/staff.module.js';
     DashboardModule,
   ],
 })
-export class AppModule {}
+export class AppModule { }
